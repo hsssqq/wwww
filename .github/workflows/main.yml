@@ -30,7 +30,7 @@ jobs:
         run: npx cap add android
 
       - name: Разрешения, иконка и версия
-        run: ./scripts/prepare-android.sh ${{ github.run_number }}
+        run: bash scripts/prepare-android.sh ${{ github.run_number }}. 
 
       - name: Копирование приложения
         run: npx cap sync android
