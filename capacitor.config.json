@@ -1,0 +1,6 @@
+{
+  "appId": "ru.ration.app",
+  "appName": "Рацион по сетям",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}
