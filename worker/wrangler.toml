@@ -1,0 +1,9 @@
+name = "ration-vision"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[ai]
+binding = "AI"
+
+# [vars]
+# SECRET = "длинная-случайная-строка"   # то же значение вписать в приложении как «Ключ доступа»

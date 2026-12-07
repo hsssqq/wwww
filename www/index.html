@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https:; base-uri 'none'; form-action 'none'">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Рацион по сетям</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -391,6 +391,7 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
 <script>
 (function () {
   var KEY = 'ration-v2';
+  var DEFAULT_AI_URL = '';
   var MEALS = ['Завтрак', 'Обед', 'Ужин', 'Перекус'];
   var CHAINS = ['Пятёрочка', 'Магнит'];
   var ACT = [
@@ -1265,7 +1266,11 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     state.gen = state.gen || { batch: 2, chain: 'best' };
     state.theme = state.theme || { mode: 'auto', a: '#35703A', h: '#F0B23E', anim: true };
     state.theme.light = state.theme.light || {}; state.theme.dark = state.theme.dark || {};
-    state.ai = state.ai || { key: '' };
+    state.ai = state.ai || {};
+    if (typeof state.ai.key !== 'string') state.ai.key = '';
+    if (['claude', 'openai', 'custom'].indexOf(state.ai.kind) < 0) state.ai.kind = (!state.ai.key && DEFAULT_AI_URL) ? 'custom' : 'claude';
+    if (typeof state.ai.url !== 'string') state.ai.url = '';
+    if (typeof state.ai.model !== 'string') state.ai.model = '';
     state.people.forEach(function (p) { if (p.avoid === undefined) p.avoid = ''; });
     if (!state.purchases) { state.purchases = seedPurchases(); state.demoBuys = true; }
   }
@@ -1859,11 +1864,22 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
       return '<button class="mrow" data-act="go" data-go="' + r[0] + '"><span class="mi m' + r[3] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICS[r[0]] + '</svg></span><span class="mtxt"><b>' + r[1] + '</b><small>' + esc(r[2]) + '</small></span><span class="chev">›</span></button>';
     }).join('') + '</section>';
     var op = function (k) { return ui.moreOpen && ui.moreOpen[k] ? ' open' : ''; };
-    var masked = state.ai.key ? '••••' + esc(state.ai.key.slice(-4)) : 'не задан';
-    h += '<details class="card" data-more="ai"' + op('ai') + '><summary>Распознавание по фото<span>ключ: ' + masked + '</span></summary><div class="form">' +
-      '<p class="sub wide">Фото блюда отправляется в Claude (Anthropic) для анализа и нигде не сохраняется. В веб-версии на claude.ai ключ не нужен. В установленном приложении нужен ваш ключ Claude API: его можно создать на console.anthropic.com. Ключ хранится только на этом устройстве, каждое распознавание стоит около 1–2 рублей.</p>' +
-      '<label class="wide">Ключ API<input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="' + esc(state.ai.key || '') + '"></label>' +
-      '<div class="wide stick"><button class="btn small primary" data-act="aikeysave">Сохранить</button><button class="btn small" data-act="aikeyclear">Удалить ключ</button></div></div></details>';
+    var ai = state.ai, st = aiReady() ? 'настроено' : 'не настроено';
+    h += '<details class="card" data-more="ai"' + op('ai') + '><summary>Распознавание по фото<span>' + st + '</span></summary><div class="form">' +
+      '<p class="sub wide">Фото блюда отправляется выбранной нейросети и приложением не сохраняется. Платить за Claude не обязательно: подойдёт любая модель с поддержкой изображений. Ключ хранится только на этом устройстве. Условия, лимиты и доступность из России проверяйте у самого сервиса.</p>' +
+      '<div class="wide chips">' + Object.keys(AI_PRESETS).map(function (k) {
+        var on = (k === 'claude' && ai.kind === 'claude') || (k === 'custom' && ai.kind === 'custom') || (ai.kind === 'openai' && ai.url && AI_PRESETS[k].url === ai.url) || (k === 'other' && ai.kind === 'openai' && !Object.keys(AI_PRESETS).some(function (q) { return AI_PRESETS[q].kind === 'openai' && AI_PRESETS[q].url && AI_PRESETS[q].url === ai.url; }));
+        return '<button class="chip" aria-pressed="' + (on ? 'true' : 'false') + '" data-act="aipreset" data-p="' + k + '">' + esc(AI_PRESETS[k].name) + '</button>';
+      }).join('') + '</div>';
+    if (ai.kind !== 'claude') {
+      h += '<label class="wide">' + (ai.kind === 'custom' ? 'Адрес сервера (https://…)' : 'Базовый адрес API (https://…)') + '<input type="url" id="ai-url" autocomplete="off" spellcheck="false" placeholder="https://" value="' + esc(ai.url || '') + '"></label>';
+    }
+    if (ai.kind !== 'custom') {
+      h += '<label class="wide">Модель<input type="text" id="ai-model" autocomplete="off" spellcheck="false" placeholder="название модели" value="' + esc(ai.model || '') + '"></label>';
+    }
+    h += '<label class="wide">' + (ai.kind === 'custom' ? 'Ключ доступа к серверу (если нужен)' : 'Ключ API') + '<input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="' + (ai.kind === 'claude' ? 'sk-ant-…' : 'ключ') + '" value="' + esc(ai.key || '') + '"></label>' +
+      '<p class="sub wide">' + esc((AI_PRESETS[Object.keys(AI_PRESETS).filter(function (k) { var q = AI_PRESETS[k]; return q.kind === ai.kind && (ai.kind !== 'openai' || !q.url || q.url === ai.url); })[0]] || {}).hint || '') + '</p>' +
+      '<div class="wide stick"><button class="btn small primary" data-act="aikeysave">Сохранить</button><button class="btn small" data-act="aikeyclear">Сбросить</button></div></div></details>';
     h += '<details class="card" data-more="bk"' + op('bk') + '><summary>Резервная копия<span>перенос на другое устройство</span></summary><div class="form">' +
       '<p class="sub wide">Все данные (рацион, цены, траты, оформление) лежат только на этом устройстве. Скопируйте их, чтобы сохранить или перенести.</p>' +
       '<div class="wide stick"><button class="btn small primary" data-act="bkcopy">Скопировать данные</button></div>' +
@@ -1957,24 +1973,72 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
       : Promise.resolve(null);
     return sampleP;
   }
+  /* Адрес готового сервера распознавания, встроенного в приложение (см. worker/README.md).
+     Пока пусто: тогда нужен свой ключ или свой сервер. */
+  var AI_PRESETS = {
+    claude: { name: 'Claude (Anthropic)', kind: 'claude', url: '', model: 'claude-sonnet-5-5', hint: 'Платный ключ с console.anthropic.com.' },
+    gemini: { name: 'Google Gemini', kind: 'openai', url: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.0-flash', hint: 'Ключ в Google AI Studio; у сервиса есть бесплатный тариф с лимитами. Из России может понадобиться VPN.' },
+    openrouter: { name: 'OpenRouter', kind: 'openai', url: 'https://openrouter.ai/api/v1', model: '', hint: 'Один ключ на много моделей; часть моделей с пометкой :free бесплатна. Выберите модель с поддержкой изображений в каталоге openrouter.ai/models.' },
+    groq: { name: 'Groq', kind: 'openai', url: 'https://api.groq.com/openai/v1', model: '', hint: 'Бесплатный тариф с лимитами. Укажите модель с поддержкой изображений из списка на console.groq.com.' },
+    openai: { name: 'OpenAI', kind: 'openai', url: 'https://api.openai.com/v1', model: 'gpt-4o-mini', hint: 'Платный ключ, самые дешёвые модели стоят доли рубля за снимок.' },
+    other: { name: 'Другой (OpenAI-совместимый)', kind: 'openai', url: '', model: '', hint: 'Любой сервис или свой сервер (Ollama, LM Studio, vLLM), который понимает формат OpenAI chat/completions с изображениями.' },
+    custom: { name: 'Свой сервер (Worker)', kind: 'custom', url: '', model: '', hint: 'Адрес вашего сервера, который принимает фото и возвращает JSON. Шаблон на Cloudflare Workers лежит в папке worker/ проекта на GitHub.' }
+  };
+  function aiHttps(u) { u = String(u || '').trim().replace(/\/+$/, ''); return /^https:\/\/[^\s\/]+(\/[^\s]*)?$/i.test(u) ? u : ''; }
+  function aiReady() {
+    var a = state.ai || {};
+    if (a.kind === 'claude') return !!(a.key || '').trim();
+    if (a.kind === 'openai') return !!(a.key || '').trim() && !!aiHttps(a.url) && !!(a.model || '').trim();
+    return !!aiHttps(a.url || DEFAULT_AI_URL);
+  }
+  function aiFetch(url, init) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
+    init.signal = ctl ? ctl.signal : undefined;
+    return fetch(url, init).then(function (r) {
+      clearTimeout(tm);
+      if (!r.ok) throw { code: 'http' + r.status };
+      return r.json().catch(function () { throw { code: 'parse' }; });
+    }, function () { clearTimeout(tm); throw { code: 'net' }; });
+  }
+  function textOf(c) {
+    if (typeof c === 'string') return c;
+    if (Array.isArray(c)) return c.map(function (x) { return x && typeof x.text === 'string' ? x.text : ''; }).join('');
+    return '';
+  }
   function askAi(img) {
     return getSample().then(function (sm) {
       if (sm) {
         return sm(phPrompt(), { images: [dataToBlob(img)], cache: false, modelTier: 'default' }).then(function (r) { return parseAi(r.text); }, function (e) { throw { code: (e && e.code) || 'sample', msg: e && e.message }; });
       }
-      var key = (state.ai && state.ai.key || '').trim();
-      if (!key) throw { code: 'nokey' };
-      var ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
-      return fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST', signal: ctl ? ctl.signal : undefined,
-        headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-        body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 1500, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img.split(',')[1] } }, { type: 'text', text: phPrompt() }] }] })
-      }).then(function (r) {
-        clearTimeout(tm);
-        if (!r.ok) throw { code: 'http' + r.status };
-        return r.json();
-      }, function () { clearTimeout(tm); throw { code: 'net' }; }).then(function (j) {
-        var t = j && j.content && j.content[0] && j.content[0].text;
+      var a = state.ai || {}, key = (a.key || '').trim(), kind = a.kind;
+      if (!aiReady()) throw { code: 'nokey' };
+      if (kind === 'claude') {
+        return aiFetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+          body: JSON.stringify({ model: (a.model || '').trim() || 'claude-sonnet-5-5', max_tokens: 1500, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img.split(',')[1] } }, { type: 'text', text: phPrompt() }] }] })
+        }).then(function (j) {
+          var t = j && j.content && j.content[0] && j.content[0].text;
+          if (!t) throw { code: 'parse' };
+          return parseAi(t);
+        });
+      }
+      if (kind === 'openai') {
+        return aiFetch(aiHttps(a.url) + '/chat/completions', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + key },
+          body: JSON.stringify({ model: a.model.trim(), max_tokens: 1500, temperature: 0.2, messages: [{ role: 'user', content: [{ type: 'text', text: phPrompt() }, { type: 'image_url', image_url: { url: img } }] }] })
+        }).then(function (j) {
+          var t = textOf(j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content);
+          if (!t) throw { code: 'parse' };
+          return parseAi(t);
+        });
+      }
+      /* свой сервер: получает {image: dataURL, prompt}, возвращает {text: "..."} либо сразу объект с items */
+      var hd = { 'content-type': 'application/json' }; if (key) hd.authorization = 'Bearer ' + key;
+      return aiFetch(aiHttps(a.url || DEFAULT_AI_URL), { method: 'POST', headers: hd, body: JSON.stringify({ image: img, prompt: phPrompt() }) }).then(function (j) {
+        if (j && Array.isArray(j.items)) return cleanAi(j);
+        var t = textOf(j && (j.text !== undefined ? j.text : j.response !== undefined ? j.response : j.result));
         if (!t) throw { code: 'parse' };
         return parseAi(t);
       });
@@ -1982,13 +2046,14 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
   }
   function errText(e) {
     var c = e && e.code;
-    if (c === 'http401' || c === 'http403') return 'Ключ не принят. Проверьте, что он скопирован целиком и что на счёте есть средства.';
+    if (c === 'http401' || c === 'http403') return 'Ключ не принят. Проверьте, что он скопирован целиком, что модель доступна и что на счёте есть средства.';
+    if (c === 'http400' || c === 'http404') return 'Сервис не принял запрос: проверьте адрес и название модели (она должна понимать изображения).';
     if (c === 'http429') return 'Слишком много запросов. Повторите через минуту.';
     if (c === 'net') return 'Нет связи с сервисом распознавания. Проверьте интернет.';
     if (c === 'parse') return 'Не удалось разобрать ответ. Повторите попытку или выберите блюдо вручную.';
     if (c === 'not_granted') return 'Доступ к распознаванию не разрешён. Выберите блюдо вручную.';
     if (c === 'rate_limited') return 'Слишком много запросов. Повторите через минуту.';
-    if (c === 'nokey') return 'Для распознавания нужен ключ Claude API.';
+    if (c === 'nokey') return 'Распознавание не настроено: укажите нейросеть в настройках.';
     if (c === 'read' || c === 'img') return 'Не удалось открыть этот файл как изображение.';
     return 'Не удалось распознать фото. Выберите блюдо вручную.';
   }
@@ -2019,13 +2084,12 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     var h = '<div class="pbg" data-act="phclose"><div class="psheet" role="dialog" aria-label="Блюдо по фото">' +
       '<div class="pphoto"><img alt="Фото блюда" src="' + esc(ph.img) + '"><button class="x" data-act="phclose" aria-label="Закрыть">×</button></div><div class="pbody">';
     if (ph.step === 'loading') {
-      h += '<div class="loadbox"><div class="spin"></div><b>Определяем блюдо и КБЖУ…</b><span class="meta">Фото отправляется в Claude для анализа и нигде не сохраняется</span></div>';
+      h += '<div class="loadbox"><div class="spin"></div><b>Определяем блюдо и КБЖУ…</b><span class="meta">Фото отправляется выбранной нейросети для анализа, приложение его не сохраняет</span></div>';
     } else if (ph.step === 'error') {
       h += '<h3>Не получилось</h3><p class="warnline" style="margin:0">' + esc(ph.err) + '</p>';
       if (ph.code === 'nokey') {
-        h += '<p class="sub">Чтобы определять блюдо по фото в установленном приложении, нужен ваш ключ Claude API (console.anthropic.com). Ключ хранится только на этом устройстве.</p>' +
-          '<label>Ключ API<input type="password" id="ph-key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>' +
-          '<button class="btn primary" data-act="phkey">Сохранить ключ и распознать</button>';
+        h += '<p class="sub">Чтобы определять блюдо по фото, подключите любую нейросеть с поддержкой изображений: Gemini, OpenRouter, Groq, OpenAI, Claude или свой сервер. Часть из них имеет бесплатный тариф.</p>' +
+          '<button class="btn primary" data-act="phsettings">Настроить нейросеть</button>';
       } else if (ph.code !== 'img' && ph.code !== 'read') {
         h += '<button class="btn primary" data-act="phretry">Повторить</button>';
       }
@@ -2081,10 +2145,7 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     if (a === 'phclose') { if (b.classList.contains('pbg') && e.target !== b) return true; closePhoto(); return true; }
     if (a === 'phretry') { runRecognize(); return true; }
     if (a === 'phmanual' && ph) { ph.step = 'manual'; ph.q = ''; renderPhoto(); return true; }
-    if (a === 'phkey' && ph) {
-      var kv = ($('#ph-key') || {}).value || ''; if (!kv.trim()) { toast('Вставьте ключ'); return true; }
-      state.ai.key = kv.trim(); save(); runRecognize(); return true;
-    }
+    if (a === 'phsettings') { closePhoto(); ui.moreOpen = ui.moreOpen || {}; ui.moreOpen.ai = true; ui.tab = 'more'; ui.enter = true; render(); window.scrollTo(0, 0); return true; }
     if (a === 'phrm' && ph) { ph.items.splice(+b.dataset.i, 1); renderPhoto(); return true; }
     if (a === 'phing' && ph) {
       var n = ($('#ph-addsel') || {}).value, pr = n && pickProduct(nameIndex(), n, state.gen.chain);
@@ -2125,8 +2186,20 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
       else if (g === 'photo') { openPhoto(); return true; }
       render(); window.scrollTo(0, 0); return true;
     }
-    if (a === 'aikeysave') { state.ai.key = ($('#ai-key') || {}).value.trim(); save(); render(); toast(state.ai.key ? 'Ключ сохранён' : 'Ключ пуст'); return true; }
-    if (a === 'aikeyclear') { state.ai.key = ''; save(); render(); toast('Ключ удалён'); return true; }
+    if (a === 'aipreset') {
+      var pr = AI_PRESETS[b.dataset.p]; if (!pr) return true;
+      var kk = ($('#ai-key') || {}).value; if (kk !== undefined) state.ai.key = kk.trim();
+      state.ai.kind = pr.kind; state.ai.url = pr.url; state.ai.model = pr.model; ui.moreOpen = ui.moreOpen || {}; ui.moreOpen.ai = true;
+      save(); render(); return true;
+    }
+    if (a === 'aikeysave') {
+      var A = state.ai, u = $('#ai-url'), m = $('#ai-model'), k = $('#ai-key');
+      if (k) A.key = k.value.trim();
+      if (u) { var uu = u.value.trim(); if (uu && !aiHttps(uu)) { toast('Адрес должен начинаться с https://'); return true; } A.url = aiHttps(uu); }
+      if (m) A.model = m.value.trim();
+      save(); render(); toast(aiReady() ? 'Сохранено' : 'Заполните все поля'); return true;
+    }
+    if (a === 'aikeyclear') { state.ai = { kind: 'claude', key: '', url: '', model: '' }; save(); render(); toast('Настройки сброшены'); return true; }
     if (a === 'bkcopy') {
       var txt = JSON.stringify(state), ok = function () { toast('Данные скопированы'); };
       try { navigator.clipboard.writeText(txt).then(ok, function () { bkFallback(txt); }); } catch (er) { bkFallback(txt); }
