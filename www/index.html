@@ -2055,13 +2055,36 @@ details.card > summary span { margin-left: auto; }
       }, function () { fail('Не удалось открыть камеру. Проверьте разрешение или введите код вручную.'); });
     }).catch(function () { fail('Автосканирование не запустилось. Введите код вручную.'); });
   }
+  function openFoodFactsRequest(url) {
+    var cap = window.Capacitor, core = window.capacitorExports, http = core && core.CapacitorHttp;
+    if (cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform() && http && typeof http.get === 'function') {
+      return http.get({ url: url, headers: { Accept: 'application/json', 'User-Agent': 'RationPoSetyam/1.0 (https://github.com/hsssqq/wwww)' }, responseType: 'json', connectTimeout: 12000, readTimeout: 15000 }).then(function (response) {
+        var status = Number(response && response.status) || 0;
+        return { ok: status >= 200 && status < 300, status: status, json: function () {
+          if (response && typeof response.data === 'string') return Promise.resolve().then(function () { return JSON.parse(response.data); });
+          return Promise.resolve(response && response.data);
+        } };
+      });
+    }
+    return fetch(url, { headers: { Accept: 'application/json' } });
+  }
+  function barcodeLookupError(error) {
+    var status = Number(error && error.status) || 0;
+    if (status === 404) return 'Open Food Facts не нашёл этот штрихкод. Проверьте код или добавьте продукт вручную.';
+    if (status === 429) return 'Open Food Facts временно ограничил запросы. Подождите немного и попробуйте снова.';
+    if (status >= 500) return 'Open Food Facts временно недоступен (HTTP ' + status + '). Попробуйте позже или добавьте продукт вручную.';
+    if (status >= 400) return 'Open Food Facts отклонил запрос (HTTP ' + status + '). Проверьте код и попробуйте позже.';
+    return 'Не удалось связаться с базой продуктов. Проверьте интернет или сетевые ограничения и попробуйте снова; продукт можно добавить вручную.';
+  }
   function lookupBarcode(raw) {
     var code = String(raw || '').replace(/\D/g, '').slice(0, 20);
     if (code.length < 8 || code.length > 14) { ui.bcStatus = 'Введите корректный штрихкод (обычно 8–14 цифр).'; renderBarcode(); return; }
     stopBarcodeCamera(); ui.bcCode = code; ui.bcItem = null; ui.bcStatus = 'Ищем продукт в Open Food Facts…'; renderBarcode();
     var fields = 'code,product_name,product_name_ru,product_name_en,brands,quantity,product_quantity,product_quantity_unit,nutriments,categories_tags';
-    fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + fields).then(function (r) {
-      if (!r.ok) throw new Error('http'); return r.json();
+    var url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + fields;
+    openFoodFactsRequest(url).then(function (r) {
+      if (!r.ok) { var err = new Error('Open Food Facts HTTP ' + r.status); err.status = r.status; throw err; }
+      return r.json();
     }).then(function (result) {
       if (!ui.bcOpen) return;
       var p = result && result.product;
@@ -2079,7 +2102,7 @@ details.card > summary span { margin-left: auto; }
       ui.bcItem = { code: code, name: name, brand: String(p.brands || '').split(',')[0].trim(), category: barcodeCategory(p.categories_tags, name), kcal: Math.max(0, kcal), p: Math.max(0, num(n.proteins_100g)), f: Math.max(0, num(n.fat_100g)), c: Math.max(0, num(n.carbohydrates_100g)), packSize: quantity > 0 && quantity <= 50000 ? Math.round(quantity) : 0, quantity: p.quantity || '' };
       ui.bcStatus = 'Данные получены из Open Food Facts. Проверьте название, КБЖУ и размер упаковки.';
       ui.bcMeal = autoMeal(); ui.bcChain = CHAINS[0]; ui.bcPrice = 0; renderBarcode();
-    }).catch(function () { if (ui.bcOpen) { ui.bcStatus = 'Не удалось связаться с базой продуктов. Проверьте интернет или добавьте продукт вручную.'; renderBarcode(); } });
+    }).catch(function (error) { if (ui.bcOpen) { ui.bcStatus = barcodeLookupError(error); renderBarcode(); } });
   }
   function scanBarcodePhotoWithZXing(file, isCurrent) {
     if (!isCurrent()) return;
