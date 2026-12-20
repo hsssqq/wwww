@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F0E4">
+<meta name="theme-color" content="#F2F6F3">
 <meta name="description" content="План питания, КБЖУ, рецепты и стоимость продуктов по магазинам.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src 'self' blob:; font-src data:; connect-src https:; base-uri 'none'; form-action 'none'">
 <style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -12,12 +12,12 @@
 <style>
 /* Layout: одна колонка до 760px. Сверху вкладки Рацион, Продукты, Бюджет. В Рационе выбор человека, профиль, норма и приёмы пищи. */
 :root {
-  --bg: #F5F0E4;
-  --surface: #FFFCF5;
-  --soft: #ECE4D2;
-  --ink: #26211A;
-  --muted: #6F685A;
-  --line: #E4DAC4;
+  --bg: #F2F6F3;
+  --surface: #FFFFFF;
+  --soft: #E8F0EB;
+  --ink: #18352D;
+  --muted: #64766E;
+  --line: #DCE7E0;
   --accent: #35703A;
   --accent-ink: #FFFFFF;
   --hl: #F0B23E;
@@ -32,16 +32,16 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #15130E; --surface: #1F1C15; --soft: #2B2718; --ink: #F3ECDC; --muted: #AAA18E;
-    --line: #333020; --accent: #8FCB78; --accent-ink: #12200C; --hl: #F0B23E; --warn: #F08C6B;
+    --bg: #121B17; --surface: #1B2721; --soft: #25352C; --ink: #EEF5F0; --muted: #A9B7AF;
+    --line: #314238; --accent: #8FCB78; --accent-ink: #12200C; --hl: #F0B23E; --warn: #F08C6B;
     --c-p: #7FB2E5; --c-f: #E8B94C; --c-c: #E9907A; --scrim: rgba(0, 0, 0, .62);
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #15130E; --surface: #1F1C15; --soft: #2B2718; --ink: #F3ECDC; --muted: #AAA18E;
-  --line: #333020; --accent: #8FCB78; --accent-ink: #12200C; --hl: #F0B23E; --warn: #F08C6B;
+  --bg: #121B17; --surface: #1B2721; --soft: #25352C; --ink: #EEF5F0; --muted: #A9B7AF;
+  --line: #314238; --accent: #8FCB78; --accent-ink: #12200C; --hl: #F0B23E; --warn: #F08C6B;
   --c-p: #7FB2E5; --c-f: #E8B94C; --c-c: #E9907A; --scrim: rgba(0, 0, 0, .62);
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
   color-scheme: dark;
@@ -637,6 +637,99 @@ details.card > summary span { margin-left: auto; }
   .rc > summary { flex-wrap: wrap; }
   .rc > summary span { flex-basis: 100%; margin-left: 0; text-align: left; }
 }
+/* Redesigned visual system: calm grocery-ledger palette, clearer hierarchy, responsive floating navigation. */
+body { background: radial-gradient(ellipse at 50% -18%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 58%), var(--bg); }
+.wrap { max-width: 1240px; padding-top: 22px; gap: 18px; }
+.top.brand { position: relative; overflow: hidden; min-height: 82px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(112deg, color-mix(in srgb, var(--accent) 11%, var(--surface)), var(--surface) 68%) !important; color: var(--ink) !important; box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 7%, transparent); }
+.top.brand::after { content: ""; position: absolute; width: 190px; height: 190px; right: 10%; top: -142px; border: 1px solid color-mix(in srgb, var(--accent) 15%, transparent); border-radius: 50%; box-shadow: 0 0 0 24px color-mix(in srgb, var(--accent) 3%, transparent), 0 0 0 50px color-mix(in srgb, var(--accent) 2%, transparent); pointer-events: none; }
+.top.brand > * { position: relative; z-index: 1; }
+.top.brand h1 { color: var(--ink); font-size: 24px; letter-spacing: -.025em; }
+.top.brand #date { color: var(--muted); opacity: 1; font-size: 12px; }
+.brand svg { width: 48px; height: 48px; border-radius: 16px; box-shadow: 0 5px 12px color-mix(in srgb, var(--accent) 18%, transparent); }
+.brand svg rect { fill: var(--accent) !important; }
+.brand svg circle:nth-of-type(1) { fill: color-mix(in srgb, var(--surface) 94%, transparent); }
+.brand svg circle:nth-of-type(2) { stroke: var(--hl) !important; }
+.brand svg path { fill: var(--accent) !important; }
+.brand > div.hbtns { gap: 7px; }
+.icon.pal { width: 42px; height: 42px; margin-left: 0; background: color-mix(in srgb, var(--surface) 84%, var(--soft)) !important; border: 1px solid var(--line); box-shadow: none; color: var(--accent) !important; }
+.icon.pal.cam { background: var(--accent) !important; color: var(--accent-ink) !important; }
+.card { border-radius: 22px; border-color: color-mix(in srgb, var(--line) 90%, var(--accent)); box-shadow: 0 4px 18px color-mix(in srgb, var(--ink) 4%, transparent); }
+#view { gap: 16px; }
+.rgbar { padding: 8px 10px 8px 15px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: 0 5px 18px color-mix(in srgb, var(--ink) 4%, transparent); }
+.rgbar .btn { background: var(--soft); border-color: transparent; color: var(--accent); }
+.tabs button[aria-selected="true"] { color: var(--accent); }
+.btn { transition: transform .16s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease; }
+.btn.primary { box-shadow: 0 5px 14px color-mix(in srgb, var(--accent) 23%, transparent); }
+.btn.primary:hover { box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 30%, transparent); }
+input[type="number"], input[type="text"], select, textarea { transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease; }
+input[type="number"]:focus, input[type="text"]:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent); outline: none; }
+.catalog-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 1px 2px; }
+.catalog-intro h2 { margin: 5px 0 3px; font-family: var(--font-display); font-size: clamp(24px, 4vw, 30px); line-height: 1.06; letter-spacing: -.025em; }
+.catalog-intro p { margin: 0; color: var(--muted); font-size: 13px; }
+.eyebrow { color: var(--accent); font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.scan-cta { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-color: color-mix(in srgb, var(--accent) 22%, var(--line)); background: var(--surface); color: var(--accent); border-radius: 14px; }
+.scan-cta svg, .catalog-search svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.catalog-search { position: relative; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); color: var(--muted); }
+.catalog-search input { height: 46px; padding-inline: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none !important; color: var(--ink); }
+.catalog-search input:focus { border: 0; outline: 0; }
+.price-source-callout { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px; border: 1px solid color-mix(in srgb, var(--accent) 15%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--soft) 58%, var(--surface)); }
+.price-source-callout > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.price-source-callout b { font-size: 13px; }
+.price-source-callout small { color: var(--muted); font-size: 11.5px; line-height: 1.35; }
+.source-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+.catalog-context { margin: 0; font-size: 12px; }
+.pgroup { border-radius: 18px; padding: 14px; }
+.pgroup .pn b { font-size: 18px; }
+.prow { border-top-color: color-mix(in srgb, var(--line) 75%, transparent); padding-top: 9px; }
+.price input { width: 84px; font-weight: 700; color: var(--ink); background: var(--bg); }
+.price-origin { display: flex; align-items: center; gap: 6px; padding: 0 8px 4px; color: var(--muted); font-size: 11px; }
+.origin-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--hl); box-shadow: 0 0 0 3px color-mix(in srgb, var(--hl) 15%, transparent); }
+.origin-dot.verified { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 13%, transparent); }
+.origin-dot.community { background: #417FA6; box-shadow: 0 0 0 3px color-mix(in srgb, #417FA6 14%, transparent); }
+.origin-dot.manual { background: #9A7A42; box-shadow: 0 0 0 3px color-mix(in srgb, #9A7A42 14%, transparent); }
+.pack-row { border-top-color: color-mix(in srgb, var(--line) 75%, transparent); }
+.checkline { flex-direction: row !important; align-items: center; gap: 9px !important; color: var(--ink) !important; font-size: 13px !important; }
+.checkline input { width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.community-prices { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--soft) 42%, var(--surface)); }
+.community-price-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.community-price-head > span { display: flex; flex-direction: column; gap: 1px; }
+.community-price-head b { font-size: 13px; }
+.community-price-head small, .community-price-row small { color: var(--muted); font-size: 11px; }
+.community-price-list { display: flex; flex-direction: column; gap: 6px; }
+.community-price-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.community-price-row > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.community-price-row > span b { font-variant-numeric: tabular-nums; }
+.community-price-row.chosen { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+footer.sub { padding: 4px 2px 22px; color: var(--muted); line-height: 1.55; }
+@media (min-width: 840px) {
+  .wrap { max-width: 1240px; padding-top: 30px; }
+  .tabs { position: sticky; top: 12px; bottom: auto; left: auto; right: auto; align-self: center; width: max-content; max-width: calc(100% - 32px); margin: 0 auto 2px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 92%, transparent); box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 9%, transparent); }
+  .tabs button { flex-direction: row; gap: 7px; max-width: none; padding: 8px 14px; border-radius: 999px; font-size: 13px; }
+  .tabs button svg { width: 30px; height: 26px; padding: 4px 7px; }
+  #view[data-view="catalog"] > .search { top: 84px; border-radius: 22px; padding: 18px; }
+}
+@media (max-width: 839px) {
+  .tabs { position: fixed; left: 50%; right: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(620px, calc(100% - 24px)); max-width: 620px; border: 1px solid color-mix(in srgb, var(--line) 85%, transparent); border-radius: 22px; background: color-mix(in srgb, var(--surface) 91%, transparent); box-shadow: 0 10px 36px color-mix(in srgb, var(--ink) 17%, transparent); padding: 5px; }
+  .tabs button { min-height: 48px; border-radius: 16px; }
+  .wrap { padding-bottom: 118px; }
+}
+@media (max-width: 560px) {
+  .wrap { padding-top: max(12px, env(safe-area-inset-top, 0px)); gap: 12px; }
+  .top.brand { min-height: 70px; padding: 10px 11px; gap: 9px; border-radius: 20px; }
+  .top.brand h1 { font-size: 19px; }
+  .brand svg { width: 40px; height: 40px; border-radius: 13px; }
+  .brand > div.hbtns { gap: 4px; }
+  .icon.pal { width: 37px; height: 37px; }
+  .catalog-intro { align-items: flex-start; }
+  .catalog-intro h2 { font-size: 25px; }
+  .catalog-intro p { max-width: 240px; }
+  .scan-cta { flex-direction: column; gap: 3px; padding: 8px; font-size: 10px; }
+  .price-source-callout { grid-template-columns: 32px minmax(0, 1fr); }
+  .price-source-callout .btn { grid-column: 2; justify-self: start; }
+  .card { padding: 13px; border-radius: 18px; }
+  .community-price-row { align-items: flex-start; }
+  .community-price-row .btn { flex: none; }
+}
 </style>
 </head>
 <body>
@@ -646,7 +739,7 @@ details.card > summary span { margin-left: auto; }
   <div id="regionbar" style="display:flex;flex-direction:column;gap:10px"></div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Разделы"></nav>
   <main id="view"></main>
-  <footer class="sub" style="font-size:12px">Расчёты ориентировочные и не заменяют консультацию врача или диетолога. Цены примерные, приложение не связано с торговыми сетями. Данные хранятся только на этом устройстве; во внешний сервис уходит только фото, которое вы сами отправили на распознавание. Список городов: hflabs/city (CC BY-SA 4.0).</footer>
+  <footer class="sub" style="font-size:12px">Расчёты ориентировочные и не заменяют консультацию врача или диетолога. Каталог не связан с официальными прайсами сетей. Данные хранятся на устройстве; неизвестный штрихкод отправляется в Open Food Facts, а в Open Prices код и выбранный город передаются только по кнопке поиска цены. Фото уходит выбранному AI только по вашему действию. Список городов: hflabs/city (CC BY-SA 4.0).</footer>
 </div>
 <div id="sheet"></div>
 <div id="psheet"></div>
@@ -1023,7 +1116,10 @@ details.card > summary span { margin-left: auto; }
       all.get(k).push(p);
       if (ui.chain !== 'all' && p.chain !== ui.chain) return;
       if (ui.cat !== 'all' && catOf(p.name) !== ui.cat) return;
-      if (q && k.indexOf(q) < 0) return;
+      if (q && k.indexOf(q) < 0) {
+        var qdigits = q.replace(/\D/g, '');
+        if (qdigits.length < 4 || String(p.barcode || '').replace(/\D/g, '').indexOf(qdigits) < 0) return;
+      }
       if (!map.has(k)) map.set(k, []);
       map.get(k).push(p);
     });
@@ -1041,6 +1137,7 @@ details.card > summary span { margin-left: auto; }
           '<span class="badge' + (cheapest ? '' : ' none') + '">дешевле</span>' +
           (p.custom ? '<button class="icon" data-act="delprod" data-id="' + esc(p.id) + '" aria-label="Удалить продукт">×</button>' : '') +
           '<button class="icon add" data-act="pick" data-id="' + esc(p.id) + '" aria-label="Добавить в рацион: ' + esc(p.name) + ', ' + esc(p.chain) + '">＋</button></div>' +
+          '<div class="price-origin"><span class="origin-dot ' + priceSourceInfo(p).kind + '"></span><span title="' + esc(priceSourceInfo(p).title) + '">' + esc(priceSourceInfo(p).label) + '</span></div>' +
           '<div class="pack-row"><label>Упаковка, г<input type="number" inputmode="decimal" min="0" step="10" value="' + (p.packSize || '') + '" data-pack="' + esc(p.id) + '" aria-label="Вес упаковки, граммы, ' + esc(p.name) + ', ' + esc(p.chain) + '"></label><small>0 — покупать без округления до упаковки</small></div>';
       });
       out += '</section>';
@@ -1053,14 +1150,21 @@ details.card > summary span { margin-left: auto; }
     chainsList().forEach(function (c) {
       chips += '<button class="chip" data-act="chain" data-chain="' + esc(c) + '" aria-pressed="' + (ui.chain === c) + '">' + esc(c) + '</button>';
     });
-    return '<div class="search"><input type="text" id="q" placeholder="Найти продукт" value="' + esc(ui.q) + '" aria-label="Поиск продукта" autocomplete="off">' +
+    var visibleProducts = state.products.filter(function (p) { return !p.archived; });
+    var ownPriceCount = visibleProducts.filter(function (p) { return num(p.price) > 0 && priceSourceInfo(p).kind !== 'estimate'; }).length;
+    return '<div class="search"><div class="catalog-intro"><div><span class="eyebrow">КАТАЛОГ · ' + nf.format(visibleProducts.length) + ' товаров</span><h2>Цены под контролем</h2><p>Сравнивайте сети и собирайте рацион без лишних трат.</p></div>' +
+      '<button class="btn scan-cta" data-act="barcode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v14M7 5v14M9 5v14M13 5v14M16 5v14M20 5v14M2 8V5h3M19 5h3v3M2 16v3h3M19 19h3v-3"/></svg><span>Найти по коду</span></button></div>' +
+      '<label class="catalog-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input type="text" id="q" placeholder="Название или штрихкод" value="' + esc(ui.q) + '" aria-label="Поиск по названию или штрихкоду" autocomplete="off"></label>' +
       '<div class="chips">' + chips + '</div>' +
       '<div class="chips">' + catChips() + '</div>' +
-      '<p class="meta" style="margin:0">Добавляем для: <b>' + esc(pr.name) + '</b>, приём: <b>' + esc(ui.meal) + '</b>. Цены ₽/кг ориентировочные для Кировской области, их можно править в строке.</p></div>' +
-      '<details class="card" id="newForm"' + (ui.formOpen ? ' open' : '') + '><summary>Новый продукт или своя цена</summary>' +
+      '<div class="price-source-callout"><span class="source-mark">₽</span><span><b>Откуда цены?</b><small>' + ownPriceCount + ' из ' + visibleProducts.length + ' цен внесены вручную или по наблюдениям. Чек — «Бюджет → Траты», CSV — «Источники», Open Prices — по штрихкоду; остальное — ориентиры.</small></span><button class="btn small" data-act="price-import-open">Источники</button></div>' +
+      '<p class="meta catalog-context">Добавляем для <b>' + esc(pr.name) + '</b> · приём: <b>' + esc(ui.meal) + '</b>.</p></div>' +
+      '<details class="card" id="newForm"' + (ui.formOpen ? ' open' : '') + '><summary>Добавить продукт и свою цену</summary>' +
       '<div class="form">' +
       '<label class="wide">Название<input type="text" id="np-name" placeholder="Например, Сметана 15%"></label>' +
       '<label class="wide">Сеть<select id="np-chain">' + CHAINS.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="wide">Штрихкод (необязательно)<input type="text" inputmode="numeric" autocomplete="off" id="np-barcode" maxlength="20" placeholder="Например, 4601234567890"></label>' +
+      '<p class="sub wide">Сохранённые штрихкоды можно будет находить в этом каталоге без интернета.</p>' +
       '<label>Ккал на 100 г<input type="number" inputmode="decimal" id="np-kcal" min="0"></label>' +
       '<label>Цена, ₽/кг<input type="number" inputmode="decimal" id="np-price" min="0"></label>' +
       '<label>Вес упаковки, г<input type="number" inputmode="decimal" id="np-pack" min="0" step="10" placeholder="необязательно"></label>' +
@@ -1706,6 +1810,7 @@ details.card > summary span { margin-left: auto; }
   }
   function normalizeState() {
     state.pantry = state.pantry || [];
+    state.priceMeta = state.priceMeta && typeof state.priceMeta === 'object' ? state.priceMeta : {};
     state.subs = state.subs || {};
     state.rate = state.rate || {};
     state.fav = state.fav || {};
@@ -1775,7 +1880,7 @@ details.card > summary span { margin-left: auto; }
     if (!CK[state.region]) {
       var old = state.region, f = CITIES.filter(function (c) { return c[0] === old; })[0], nk = f ? f.key : DEFAULT_KEY;
       if (old && nk !== old) {
-        ['ovr', 'idxOvr'].forEach(function (n) { if (state[n] && state[n][old] !== undefined) { state[n][nk] = state[n][old]; delete state[n][old]; } });
+        ['ovr', 'idxOvr', 'priceMeta'].forEach(function (n) { if (state[n] && state[n][old] !== undefined) { state[n][nk] = state[n][old]; delete state[n][old]; } });
       }
       state.region = nk;
     }
@@ -1785,6 +1890,29 @@ details.card > summary span { margin-left: auto; }
     applyRegion();
   }
   initRegion();
+  function priceSourceInfo(product) {
+    if (num(product.price) <= 0) return { label: 'Цена не задана', kind: 'estimate', date: '', title: 'Укажите цену в каталоге или внесите покупку по чеку' };
+    var meta = state.priceMeta && state.priceMeta[state.region] && state.priceMeta[state.region][product.id];
+    var hasOverride = state.ovr && state.ovr[state.region] && Object.prototype.hasOwnProperty.call(state.ovr[state.region], product.id);
+    if (!meta && hasOverride) return { label: 'Своя цена', kind: 'manual', date: '', title: 'Цена введена или загружена на этом устройстве' };
+    if (!meta && product.custom) return { label: 'В каталоге', kind: 'manual', date: '', title: 'Цена сохранена на этом устройстве' };
+    if (!meta) return { label: state.region === DEFAULT_KEY ? 'Оценка' : 'Оценка региона', kind: 'estimate', date: '', title: 'Ориентировочная цена, не ценник магазина' };
+    var labels = { receipt: 'Чек', csv: 'Импорт', manual: 'Вручную', openprices: 'Open Prices' };
+    var dateText = validISODate(meta.date) ? new Date(meta.date + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : '';
+    var label = labels[meta.source] || 'Своя цена';
+    var kind = meta.source === 'openprices' ? 'community' : meta.source === 'manual' ? 'manual' : 'verified';
+    return { label: label + (dateText ? ' · ' + dateText : ''), kind: kind, date: dateText, title: (meta.location ? meta.location + ' · ' : '') + (dateText ? 'Цена обновлена ' + dateText : 'Цена внесена вручную') };
+  }
+  function savePriceObservation(product, value, source, date, location) {
+    var price = Math.round(num(value));
+    if (!product || price <= 0) return false;
+    state.ovr = state.ovr || {}; state.ovr[state.region] = state.ovr[state.region] || {};
+    state.priceMeta = state.priceMeta || {}; state.priceMeta[state.region] = state.priceMeta[state.region] || {};
+    state.ovr[state.region][product.id] = price;
+    state.priceMeta[state.region][product.id] = { source: source || 'manual', date: validISODate(date) ? date : isoDay(new Date()), location: location || '' };
+    product.price = price;
+    return true;
+  }
   function nearestCity(lat, lon) {
     var best = null, bd = Infinity, rad = Math.PI / 180;
     CITIES.forEach(function (c) {
@@ -1848,7 +1976,7 @@ details.card > summary span { margin-left: auto; }
       '<p class="normline">Список содержит все города России. Списка магазинов по посёлкам сети не публикуют, поэтому для посёлка выберите ближайший город: цены считаются по нему.</p>' +
       '<label>Коэффициент цен<input type="number" inputmode="decimal" step="0.01" min="0.5" max="3" id="rg-idx" data-rg="idx" value="' + rgIdx(key) + '"></label>' +
       '<div style="display:flex;align-items:end"><button class="btn" data-act="geo">Определить по геолокации</button></div>' +
-      '<p class="normline">Цены каталога заданы для Кировской области (коэффициент 1,00). В другом городе цена равна цене Кирова, умноженной на коэффициент. Коэффициенты это оценка, а не данные магазинов. Точные цены вашего города внесите в каталоге или загрузите списком ниже. По открытым данным, Магнит работает в 67 регионах (на середину 2024), X5 с Пятёрочкой в 75 регионах (конец 2025).</p>' +
+      '<p class="normline">Каталог не подключается к закрытым прайс-сервисам сетей: базовые значения и региональные коэффициенты — только ориентиры, не текущие ценники. Надёжнее всего — цена из вашего чека; её можно записать в «Бюджет», и приложение предложит обновить ₽/кг. Также можно импортировать открытый прайс или собственную таблицу.</p>' +
       '<label class="wide">Цены вашего города списком: «Продукт; Сеть; Цена за кг»<textarea class="ta" id="rg-csv" placeholder="Гречка; Магнит; 129&#10;Молоко 2,5%; Пятёрочка; 95"></textarea></label>' +
       '<label class="wide">Или файл .csv / .txt<input type="file" id="rg-file" accept=".csv,.txt,text/plain,text/csv"></label>' +
       '<div class="wide" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="rgimport">Применить цены</button><button class="btn" data-act="rgexport">Показать текущие цены списком</button><button class="btn danger" data-act="rgreset">Сбросить цены города</button></div>' +
@@ -1863,7 +1991,7 @@ details.card > summary span { margin-left: auto; }
       if (parts.length < 2 || !name || price <= 0) return;
       var list = (idx.get(name) || []).filter(function (p) { return !chain || p.chain.toLowerCase() === chain; });
       if (!list.length) { miss++; return; }
-      list.forEach(function (p) { ov[p.id] = price; }); ok++;
+      list.forEach(function (p) { ov[p.id] = price; state.priceMeta[id] = state.priceMeta[id] || {}; state.priceMeta[id][p.id] = { source: 'csv', date: isoDay(new Date()), location: 'CSV' }; }); ok++;
     });
     applyRegion(); ui.regionOpen = true; save(); render();
     toast('Обновлено цен: ' + ok + (miss ? ', не найдено продуктов: ' + miss : ''));
@@ -1882,14 +2010,22 @@ details.card > summary span { margin-left: auto; }
     w.checked = {}; save(); render(); toast('Записано покупок: ' + n);
   }
   function addManualBuy() {
-    var name = $('#b-name').value, chain = $('#b-chain').value, g = readQty('b-g', 'b-u', name), cost = num($('#b-cost').value), date = $('#b-date').value || isoDay(new Date());
+    var name = $('#b-name').value, chain = $('#b-chain').value, g = readQty('b-g', 'b-u', name), enteredCost = num($('#b-cost').value), cost = enteredCost, date = $('#b-date').value || isoDay(new Date());
     if (g <= 0) { toast('Укажите граммы'); return; }
     if (cost <= 0) {
-      var p = pickProduct(nameIndex(), name, chain);
-      cost = p ? Math.round(p.price * g / 1000) : 0;
+      var estimate = pickProduct(nameIndex(), name, chain);
+      cost = estimate ? Math.round(estimate.price * g / 1000) : 0;
+    }
+    var updatedProduct = null, updatePrice = $('#b-update-price') && $('#b-update-price').checked;
+    if (enteredCost > 0 && updatePrice) {
+      var pricePerKg = Math.round(enteredCost * 1000 / g);
+      updatedProduct = state.products.filter(function (p) { return !p.archived && p.name.toLowerCase() === name.toLowerCase() && p.chain === chain; })[0] || null;
+      if (updatedProduct && pricePerKg > 0 && pricePerKg <= 100000) savePriceObservation(updatedProduct, pricePerKg, 'receipt', date, chain);
+      else updatedProduct = null;
     }
     state.purchases.push({ id: uid(), date: date, name: name, chain: chain, g: g, cost: cost, payer: $('#b-payer').value });
-    ui.buyOpen = true; save(); render(); toast('Покупка записана');
+    ui.buyOpen = true; save(); render();
+    toast(updatedProduct ? 'Покупка записана · цена каталога: ' + money(updatedProduct.price) + '/кг' : 'Покупка записана');
   }
   function shoppingListData() {
     var w = state.week; if (!w) return { lines: [], text: '', csv: '' };
@@ -1939,15 +2075,17 @@ details.card > summary span { margin-left: auto; }
     if (barcodeStream) { barcodeStream.getTracks().forEach(function (track) { track.stop(); }); barcodeStream = null; }
     var video = $('#barcode-video'); if (video) video.srcObject = null;
   }
-  function closeBarcode() { stopBarcodeCamera(); ui.bcOpen = false; ui.bcItem = null; renderBarcode(); }
+  function closeBarcode() { stopBarcodeCamera(); openPricesRequestId++; ui.bcOpen = false; ui.bcItem = null; renderBarcode(); }
   function openBarcode() {
-    ui.bcOpen = true; ui.bcItem = null; ui.bcStatus = 'Наведите камеру на штрихкод или введите цифры вручную.';
+    ui.bcOpen = true; ui.bcItem = null; ui.bcPrices = []; ui.bcPriceStatus = ''; ui.bcPriceBusy = false; ui.bcPriceObservation = null;
+    ui.bcStatus = 'Наведите камеру на штрихкод или введите цифры вручную.';
     renderBarcode(); startBarcodeCamera();
   }
   function renderBarcode() {
     var box = $('#barcode-sheet'); if (!box) return;
     if (!ui.bcOpen) { box.innerHTML = ''; return; }
     var b = ui.bcItem, chains = chainsList();
+    if (ui.bcChain && chains.indexOf(ui.bcChain) < 0) chains.push(ui.bcChain);
     if (chains.indexOf('Другой магазин') < 0) chains.push('Другой магазин');
     var html = '<div class="sheetbg" data-act="bccancel"><div class="sheet barcode-dialog" role="dialog" aria-modal="true" aria-labelledby="barcode-title">' +
       '<div class="barhead"><div><h3 id="barcode-title">Штрихкод продукта</h3><span class="muted">Сканер или ручной ввод</span></div><button class="icon" data-act="bccancel" aria-label="Закрыть сканер">×</button></div>' +
@@ -1956,7 +2094,7 @@ details.card > summary span { margin-left: auto; }
       '<div class="form barcode-form"><label class="wide">Штрихкод<input type="text" inputmode="numeric" autocomplete="off" id="barcode-code" maxlength="20" placeholder="Например, 4601234567890" value="' + esc((b && b.code) || ui.bcCode || '') + '"></label>' +
       '<div class="wide"><button class="btn primary" data-act="bclookup">Найти продукт</button></div></div>' +
       '<p class="normline" role="status">' + esc(ui.bcStatus || '') + '</p>' +
-      '<p class="sub">Для поиска цифры штрихкода отправляются в Open Food Facts. Фото камеры не отправляется. Если продукта нет в базе, добавьте его в каталоге вручную.</p>';
+      '<p class="sub">Сначала ищем штрихкод локально; если его нет, код отправляется в Open Food Facts. По кнопке «Найти цену» код и выбранный город передаются в Open Prices. Фото камеры не отправляется. Добавьте товар в каталог со штрихкодом, чтобы находить его без интернета на этом устройстве.</p>';
     if (b) {
       html += '<section class="barcode-result"><b>' + esc(b.name) + '</b>' + (b.brand ? '<small>' + esc(b.brand) + '</small>' : '') +
         '<div class="pills"><span class="pill">' + esc(b.category || 'Другое') + '</span><span class="pill">' + nf.format(b.kcal) + ' ккал / 100 г</span><span class="pill">Б ' + nf1.format(b.p) + ' · Ж ' + nf1.format(b.f) + ' · У ' + nf1.format(b.c) + ' г</span>' +
@@ -1965,6 +2103,11 @@ details.card > summary span { margin-left: auto; }
         '<label>Количество, г<input type="number" inputmode="decimal" min="1" step="10" id="barcode-qty" value="' + (b.packSize || 100) + '"></label>' +
         '<label>Магазин<select id="barcode-chain">' + chains.map(function (c) { return '<option' + (c === (ui.bcChain || CHAINS[0]) ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +
         '<label>Цена, ₽/кг<input type="number" inputmode="decimal" min="0" step="1" id="barcode-price" value="' + (ui.bcPrice || 0) + '"></label>' +
+        '<div class="wide community-prices"><div class="community-price-head"><span><b>Цены сообщества</b><small>Open Prices · штрихкод + выбранный город</small></span><button class="btn small" data-act="bpricecheck"' + (ui.bcPriceBusy ? ' disabled' : '') + '>' + (ui.bcPriceBusy ? 'Ищем…' : 'Найти цену') + '</button></div>' +
+        (ui.bcPriceStatus ? '<p class="sub" role="status">' + esc(ui.bcPriceStatus) + '</p>' : '<p class="sub">Неофициальные наблюдения; перед сохранением сверьте магазин и дату.</p>') +
+        ((ui.bcPrices || []).length ? '<div class="community-price-list">' + ui.bcPrices.map(function (entry, index) {
+          return '<div class="community-price-row' + (ui.bcPriceObservation === entry ? ' chosen' : '') + '"><span><b>' + money(entry.pricePerKg || entry.amount) + (entry.pricePerKg ? '/кг' : entry.unitLabel) + '</b><small>' + esc(entry.store) + (entry.city ? ' · ' + esc(entry.city) : '') + (entry.date ? ' · ' + esc(new Date(entry.date + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })) : '') + '</small></span><button class="btn small" data-act="bpriceapply" data-index="' + index + '"' + (entry.pricePerKg ? '' : ' disabled title="Нужен вес упаковки для расчёта ₽/кг"') + '>' + (entry.pricePerKg ? 'Подставить' : 'Нужен вес') + '</button></div>';
+        }).join('') + '</div>' : '') + '</div>' +
         '<div class="wide bar-actions"><button class="btn primary" data-act="bcadd">Добавить в дневник</button><button class="btn" data-act="bccatalog">Сохранить в каталог</button></div></div></section>';
     }
     html += '<div class="bar-actions"><button class="btn ghost" data-act="bccancel">Закрыть</button></div></div></div>';
@@ -2068,18 +2211,104 @@ details.card > summary span { margin-left: auto; }
     }
     return fetch(url, { headers: { Accept: 'application/json' } });
   }
+  function openPricesStore(row) {
+    var loc = row && row.location || {};
+    var store = String(loc.osm_brand || loc.osm_name || loc.osm_display_name || '').trim();
+    if (!store && loc.website_url) store = String(loc.website_url).replace(/^https?:\/\//, '').split('/')[0];
+    if (!store) store = 'Магазин Open Prices';
+    var lower = store.toLowerCase().replace(/ё/g, 'е');
+    var chain = /пятероч|pyateroch|x5 retail/.test(lower) ? 'Пятёрочка' : /магнит|magnit/.test(lower) ? 'Магнит' : store.slice(0, 48);
+    var city = String(loc.osm_address_city || '').trim();
+    return { store: store.slice(0, 80), city: city.slice(0, 50), chain: chain };
+  }
+  function openPricesEntry(row, packSize) {
+    var amount = num(row && row.price), unit = String(row && row.price_per || '').toUpperCase(), perKg = 0;
+    if (!unit || unit === 'UNIT') { if (packSize > 0) perKg = amount * 1000 / packSize; }
+    else if (unit === 'KILOGRAM') perKg = amount;
+    var place = openPricesStore(row), date = String(row && (row.date || row.created) || '').slice(0, 10);
+    if (!validISODate(date)) date = '';
+    unit = unit || 'UNIT';
+    return { pricePerKg: perKg > 0 && perKg <= 100000 ? Math.round(perKg) : 0, amount: amount, unit: unit, unitLabel: unit === 'KILOGRAM' ? '/кг' : unit === 'LITER' ? '/л' : '/уп.', date: date, store: place.store, city: place.city, chain: place.chain, priceId: row && row.id };
+  }
+  function openPricesBarcodeCodes(code) {
+    var raw = String(code || '').replace(/\D/g, ''), compact = raw.replace(/^0+/, '') || raw, normalized = compact;
+    if (compact.length <= 8) normalized = compact.padStart(8, '0');
+    else if (compact.length <= 13) normalized = compact.padStart(13, '0');
+    return normalized !== raw ? [raw, normalized] : [raw];
+  }
+  var openPricesRequestId = 0;
+  function lookupOpenPrices() {
+    var b = ui.bcItem;
+    if (!b || !b.code) { ui.bcPriceStatus = 'Сначала найдите продукт по штрихкоду.'; renderBarcode(); return; }
+    var city = CK[state.region], code = b.code, requestId = ++openPricesRequestId;
+    if (!city) { ui.bcPriceStatus = 'Выберите город для поиска цен.'; renderBarcode(); return; }
+    var since = new Date(); since.setDate(since.getDate() - 180);
+    var from = isoDay(since);
+    ui.bcPriceBusy = true; ui.bcPrices = []; ui.bcPriceObservation = null;
+    ui.bcPriceStatus = 'Ищем открытые цены в радиусе 35 км от центра города ' + city[0] + '. Передаётся штрихкод и выбранный город.';
+    renderBarcode();
+    var codes = openPricesBarcodeCodes(code);
+    var productFilter = codes.length > 1 ? 'product_code__in=' + encodeURIComponent(codes.join(',')) : 'product_code=' + encodeURIComponent(code);
+    var query = productFilter + '&type=PRODUCT&currency=RUB&location__osm_address_country_code=RU' +
+      '&lat=' + encodeURIComponent(city[2]) + '&lon=' + encodeURIComponent(city[3]) + '&radius_km=35' +
+      '&date__gte=' + encodeURIComponent(from) + '&ordering=-date&size=100&duplicate_of__isnull=true';
+    var url = 'https://prices.openfoodfacts.org/api/v1/prices?' + query;
+    openFoodFactsRequest(url).then(function (response) {
+      if (!response.ok) { var error = new Error('Open Prices HTTP ' + response.status); error.status = response.status; throw error; }
+      return response.json();
+    }).then(function (data) {
+      if (requestId !== openPricesRequestId || !ui.bcOpen || !ui.bcItem || ui.bcItem.code !== code) return;
+      var entries = Array.isArray(data) ? data : (data && (data.items || data.results)) || [];
+      ui.bcPrices = entries.map(function (row) { return openPricesEntry(row, b.packSize); })
+        .filter(function (row) { return row.amount > 0; })
+        .sort(function (a, z) { return a.date < z.date ? 1 : a.date > z.date ? -1 : 0; }).slice(0, 5);
+      ui.bcPriceBusy = false;
+      ui.bcPriceStatus = ui.bcPrices.length
+        ? (ui.bcPrices.some(function (row) { return row.pricePerKg > 0; }) ? 'Найдены общественные наблюдения за последние 180 дней. Проверьте магазин и дату — это не официальный прайс.' : 'Цены есть, но без веса упаковки их нельзя честно пересчитать в ₽/кг; внесите массу вручную в каталоге.')
+        : 'Свежих цен с этим кодом рядом не нашлось. База пополняется сообществом; можно внести цену по чеку.';
+      renderBarcode();
+    }).catch(function (error) {
+      if (requestId !== openPricesRequestId || !ui.bcOpen) return;
+      ui.bcPriceBusy = false;
+      var status = Number(error && error.status) || 0;
+      ui.bcPriceStatus = status === 429 ? 'Open Prices временно ограничил запросы. Попробуйте позже.' : status >= 500 ? 'База Open Prices временно недоступна. Используйте цену из чека или CSV.' : 'Не удалось загрузить Open Prices. Проверьте интернет или используйте цену из чека.';
+      renderBarcode();
+    });
+  }
+  function applyOpenPrice(index) {
+    var found = ui.bcPrices && ui.bcPrices[parseInt(index, 10)];
+    if (!found || !found.pricePerKg) { toast('Для этой записи не удалось пересчитать цену за кг'); return; }
+    ui.bcPrice = found.pricePerKg;
+    ui.bcChain = found.chain || ui.bcChain || CHAINS[0];
+    ui.bcPriceObservation = found;
+    ui.bcPriceStatus = 'Подставлено: ' + money(found.pricePerKg) + '/кг · ' + found.store + (found.date ? ' · ' + found.date : '') + '. Проверьте сеть перед сохранением.';
+    renderBarcode();
+  }
   function barcodeLookupError(error) {
     var status = Number(error && error.status) || 0;
-    if (status === 404) return 'Open Food Facts не нашёл этот штрихкод. Проверьте код или добавьте продукт вручную.';
+    if (status === 404) return 'Open Food Facts не нашёл этот штрихкод. Проверьте код или добавьте товар в каталоге со штрихкодом для локального поиска.';
     if (status === 429) return 'Open Food Facts временно ограничил запросы. Подождите немного и попробуйте снова.';
     if (status >= 500) return 'Open Food Facts временно недоступен (HTTP ' + status + '). Попробуйте позже или добавьте продукт вручную.';
     if (status >= 400) return 'Open Food Facts отклонил запрос (HTTP ' + status + '). Проверьте код и попробуйте позже.';
     return 'Не удалось связаться с базой продуктов. Проверьте интернет или сетевые ограничения и попробуйте снова; продукт можно добавить вручную.';
   }
+  function localBarcodeProduct(code) {
+    var matches = state.products.filter(function (p) {
+      return !p.archived && String(p.barcode || '').replace(/\D/g, '') === code;
+    });
+    return matches.filter(function (p) { return p.chain === ui.bcChain; })[0] || matches[0] || null;
+  }
   function lookupBarcode(raw) {
     var code = String(raw || '').replace(/\D/g, '').slice(0, 20);
     if (code.length < 8 || code.length > 14) { ui.bcStatus = 'Введите корректный штрихкод (обычно 8–14 цифр).'; renderBarcode(); return; }
-    stopBarcodeCamera(); ui.bcCode = code; ui.bcItem = null; ui.bcStatus = 'Ищем продукт в Open Food Facts…'; renderBarcode();
+    stopBarcodeCamera(); ui.bcCode = code; ui.bcItem = null; ui.bcPrices = []; ui.bcPriceStatus = ''; ui.bcPriceBusy = false; ui.bcPriceObservation = null; openPricesRequestId++;
+    var local = localBarcodeProduct(code);
+    if (local) {
+      ui.bcItem = { code: code, name: local.name, brand: local.brand || '', category: local.category || 'Другое', kcal: Math.max(0, num(local.kcal)), p: Math.max(0, num(local.p)), f: Math.max(0, num(local.f)), c: Math.max(0, num(local.c)), packSize: Math.max(0, num(local.packSize)), quantity: local.packSize ? local.packSize + ' г' : '' };
+      ui.bcStatus = 'Найдено в локальном каталоге. Интернет не требуется.';
+      ui.bcMeal = autoMeal(); ui.bcChain = local.chain || CHAINS[0]; ui.bcPrice = Math.max(0, num(local.price)); renderBarcode(); return;
+    }
+    ui.bcStatus = 'Ищем продукт в Open Food Facts…'; renderBarcode();
     var fields = 'code,product_name,product_name_ru,product_name_en,brands,quantity,product_quantity,product_quantity_unit,nutriments,categories_tags';
     var url = 'https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + fields;
     openFoodFactsRequest(url).then(function (r) {
@@ -2088,7 +2317,7 @@ details.card > summary span { margin-left: auto; }
     }).then(function (result) {
       if (!ui.bcOpen) return;
       var p = result && result.product;
-      if (!result || result.status !== 1 || !p) { ui.bcStatus = 'В базе продукт не найден. Проверьте код или добавьте продукт в каталоге вручную.'; renderBarcode(); return; }
+      if (!result || result.status !== 1 || !p) { ui.bcStatus = 'В Open Food Facts продукт не найден. Проверьте код или добавьте его в каталоге со штрихкодом для локального поиска.'; renderBarcode(); return; }
       var n = p.nutriments || {}, kcal = num(n['energy-kcal_100g']);
       if (!kcal && num(n['energy-kj_100g'])) kcal = num(n['energy-kj_100g']) / 4.184;
       var quantity = num(p.product_quantity), unit = String(p.product_quantity_unit || 'g').toLowerCase();
@@ -2162,15 +2391,25 @@ details.card > summary span { margin-left: auto; }
     var p = state.products.filter(function (x) { return !x.archived && x.barcode === b.code && x.chain === chain; })[0];
     if (!p) p = state.products.filter(function (x) { return !x.archived && x.name.toLowerCase() === b.name.toLowerCase() && x.chain === chain && (!x.barcode || x.barcode === b.code); })[0];
     if (p) {
+      var previousPrice = num(p.price);
       p.barcode = b.code; if (!p.packSize && b.packSize) p.packSize = b.packSize;
       if ((!p.category || p.category === 'Другое') && b.category) p.category = b.category;
       if (!p.kcal && b.kcal) { p.kcal = b.kcal; p.p = b.p; p.f = b.f; p.c = b.c; }
-      if (price > 0) { p.price = price; p.base = price / rgIdx(state.region); }
+      if (price > 0) {
+        p.base = price / rgIdx(state.region);
+        if (ui.bcPriceObservation && ui.bcPriceObservation.chain === chain && Math.round(ui.bcPriceObservation.pricePerKg) === Math.round(price)) savePriceObservation(p, price, 'openprices', ui.bcPriceObservation.date, [ui.bcPriceObservation.store, ui.bcPriceObservation.city].filter(Boolean).join(' · '));
+        else { p.price = price; if (Math.round(previousPrice) !== Math.round(price)) savePriceObservation(p, price, 'manual', isoDay(new Date()), chain); }
+      }
       return p;
     }
     var value = Math.max(0, price || 0);
     p = { id: uid(), name: b.name, chain: chain, category: b.category || 'Другое', kcal: b.kcal, p: b.p, f: b.f, c: b.c, price: value, base: value / rgIdx(state.region), packSize: b.packSize, barcode: b.code, custom: true };
-    state.products.push(p); return p;
+    state.products.push(p);
+    if (value > 0) {
+      if (ui.bcPriceObservation && ui.bcPriceObservation.chain === chain && Math.round(ui.bcPriceObservation.pricePerKg) === Math.round(value)) savePriceObservation(p, value, 'openprices', ui.bcPriceObservation.date, [ui.bcPriceObservation.store, ui.bcPriceObservation.city].filter(Boolean).join(' · '));
+      else savePriceObservation(p, value, 'manual', isoDay(new Date()), chain);
+    }
+    return p;
   }
   function addBarcodeToDiary() {
     var b = ui.bcItem; if (!b) return;
@@ -2182,9 +2421,12 @@ details.card > summary span { margin-left: auto; }
   }
   function saveBarcodeToCatalog() {
     var b = ui.bcItem; if (!b) return;
-    var chain = ($('#barcode-chain') || {}).value || CHAINS[0], price = num(($('#barcode-price') || {}).value), p = ensureBarcodeProduct(chain, price);
+    var chain = ($('#barcode-chain') || {}).value || CHAINS[0], price = num(($('#barcode-price') || {}).value);
+    var usedCommunity = !!(ui.bcPriceObservation && ui.bcPriceObservation.chain === chain && Math.round(ui.bcPriceObservation.pricePerKg) === Math.round(price));
+    var p = ensureBarcodeProduct(chain, price);
     if (!p) return;
-    closeBarcode(); save(); ui.tab = 'catalog'; ui.q = p.name; ui.chain = 'all'; render(); toast('Продукт сохранён. Укажите цену в каталоге, если она неизвестна.');
+    closeBarcode(); save(); ui.tab = 'catalog'; ui.q = p.name; ui.chain = 'all'; render();
+    toast(usedCommunity ? 'Продукт сохранён с ценой Open Prices · проверьте дату' : price > 0 ? 'Продукт сохранён с указанной ценой' : 'Продукт сохранён. Внесите цену, когда она будет известна.');
   }
 
   /* ---------- Блюда ---------- */
@@ -2507,6 +2749,8 @@ details.card > summary span { margin-left: auto; }
       '<label>Заплачено, ₽ (пусто: по каталогу)<input type="number" inputmode="decimal" id="b-cost" min="0"></label>' +
       '<label>Дата<input type="date" id="b-date" value="' + today + '"></label>' +
       '<label>Кто платил<select id="b-payer">' + state.people.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === state.active ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="wide checkline"><input type="checkbox" id="b-update-price" checked> Обновить цену в каталоге по чеку</label>' +
+      '<p class="sub wide">Если указана фактически заплаченная сумма, она пересчитается в цену за кг для выбранного города и магазина.</p>' +
       '<div class="wide"><button class="btn primary" data-act="addbuy">Записать</button></div></div></details>';
     html += '<section class="card"><header><h3>Последние покупки</h3></header>' + (last.length ? last.map(function (x) {
       return '<div class="srow"><span>' + esc(x.name) + '<br><small>' + new Date(x.date + 'T12:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) + ' · ' + esc(x.chain) + ' · ' + (x.packCount && x.packSize ? x.packCount + ' уп. × ' + qtyText(x.name, x.packSize, true) : qtyText(x.name, x.g, true)) + '</small></span><span class="muted">' + money(x.cost) + '</span><span><button class="icon" data-act="delbuy" data-id="' + esc(x.id) + '" aria-label="Удалить покупку">×</button></span></div>';
@@ -2538,11 +2782,11 @@ details.card > summary span { margin-left: auto; }
   function themeTokens(dark) {
     var th = state.theme, a = HEX.test(th.a) ? th.a : '#35703A', h = HEX.test(th.h) ? th.h : '#F0B23E';
     var t = dark ? {
-      'bg': mixHex('#15130E', a, .07), 'surface': mixHex('#1F1C15', a, .04), 'soft': mixHex('#2B2718', a, .14), 'ink': '#F3ECDC', 'muted': '#AAA18E', 'line': '#333020',
+      'bg': mixHex('#121B17', a, .07), 'surface': mixHex('#1B2721', a, .04), 'soft': mixHex('#25352C', a, .14), 'ink': '#EEF5F0', 'muted': '#A9B7AF', 'line': '#314238',
       'accent': mixHex(a, '#FFFFFF', .42), 'hl': h, 'warn': '#F08C6B', 'c-p': '#7FB2E5', 'c-f': '#E8B94C', 'c-c': '#E9907A'
     } : {
-      'bg': mixHex('#F5F0E4', a, .05), 'surface': mixHex('#FFFCF5', a, .015), 'soft': mixHex('#ECE4D2', a, .1), 'ink': '#26211A', 'muted': '#6F685A', 'line': '#E4DAC4',
-      'accent': lumOf(a) > .45 ? mixHex(a, '#000000', .4) : a, 'hl': h, 'warn': '#C0452A', 'c-p': '#3C77A8', 'c-f': '#D79A17', 'c-c': '#C4573F'
+      'bg': mixHex('#F2F6F3', a, .025), 'surface': mixHex('#FFFFFF', a, .012), 'soft': mixHex('#E8F0EB', a, .08), 'ink': '#18352D', 'muted': '#64766E', 'line': '#DCE7E0',
+      'accent': lumOf(a) > .45 ? mixHex(a, '#000000', .4) : a, 'hl': h, 'warn': '#B94D37', 'c-p': '#3279A5', 'c-f': '#B7851E', 'c-c': '#C65347'
     };
     var ov = (dark ? th.dark : th.light) || {};
     Object.keys(ov).forEach(function (k) { if (t[k] !== undefined && HEX.test(ov[k])) t[k] = ov[k]; });
@@ -2749,7 +2993,7 @@ details.card > summary span { margin-left: auto; }
       '<div class="wide stick"><button class="btn small primary" data-act="bkcopy">Скопировать данные</button></div>' +
       '<label class="wide">Восстановить из копии<textarea class="ta" id="bk-in" spellcheck="false" placeholder="Вставьте скопированные данные сюда"></textarea></label>' +
       '<div class="wide stick"><button class="btn small danger" data-act="bkrestore">' + (ui.bkConfirm ? 'Точно заменить мои данные?' : 'Восстановить') + '</button></div></div></details>';
-    h += '<details class="card" data-more="about"' + op('about') + '><summary>О приложении<span>источники и ограничения</span></summary><div class="form"><p class="sub wide">Нормы калорий: формула Миффлина-Сан Жеора для взрослых, формулы Института медицины США для детей. Цены примерные, коэффициенты регионов оценочные, приложение не связано с Пятёрочкой и Магнитом. Список городов: hflabs/city (CC BY-SA 4.0). КБЖУ по фото приблизительные: порции и состав модель оценивает на глаз, проверяйте и поправляйте граммы. Расчёты не заменяют консультацию врача или диетолога.</p></div></details>';
+    h += '<details class="card" data-more="about"' + op('about') + '><summary>О приложении<span>источники и ограничения</span></summary><div class="form"><p class="sub wide">Нормы калорий: формула Миффлина-Сан Жеора для взрослых, формулы Института медицины США для детей. Цены без отметки источника — ориентиры, региональные коэффициенты оценочные. Реальные цены можно заносить по чекам и CSV; Open Prices — добровольная общественная база, не официальный прайс сетей. Список городов: hflabs/city (CC BY-SA 4.0). КБЖУ по фото приблизительные: порции и состав модель оценивает на глаз, проверяйте и поправляйте граммы. Расчёты не заменяют консультацию врача или диетолога.</p></div></details>';
     return h;
   }
 
@@ -3192,6 +3436,8 @@ details.card > summary span { margin-left: auto; }
     else if (a === 'bcstart') { startBarcodeCamera(); }
     else if (a === 'bcphoto') { var bcInput = $('#barcode-photo'); if (bcInput) { bcInput.value = ''; bcInput.click(); } }
     else if (a === 'bclookup') { lookupBarcode(($('#barcode-code') || {}).value || ''); }
+    else if (a === 'bpricecheck') { lookupOpenPrices(); }
+    else if (a === 'bpriceapply') { applyOpenPrice(b.dataset.index); }
     else if (a === 'bcadd') { addBarcodeToDiary(); }
     else if (a === 'bccatalog') { saveBarcodeToCatalog(); }
     else if (a === 'bccancel') { closeBarcode(); }
@@ -3222,6 +3468,7 @@ details.card > summary span { margin-left: auto; }
     else if (a === 'themeapply') { if (importTheme(($('#th-code') || {}).value || '')) { applyTheme(); save(); render(); toast('Схема применена'); } else toast('Код не распознан'); }
     else if (a === 'themecopy') { var ta = $('#th-code'); try { navigator.clipboard.writeText(ta.value).then(function () { toast('Скопировано'); }, function () { ta.select(); toast('Выделено, скопируйте вручную'); }); } catch (e) { ta.select(); toast('Выделено, скопируйте вручную'); } }
     else if (a === 'rgtoggle') { ui.regionOpen = !ui.regionOpen; render(); }
+    else if (a === 'price-import-open') { ui.regionOpen = true; render(); setTimeout(function () { var panel = $('#rgpanel'); if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 0); }
     else if (a === 'geo') { detectGeo(false); }
     else if (a === 'rgpick') {
       var pk = b.dataset.key; if (!CK[pk]) return;
@@ -3230,7 +3477,7 @@ details.card > summary span { margin-left: auto; }
     }
     else if (a === 'rgpage') { ui.rgpage = (ui.rgpage || 0) + parseInt(b.dataset.d, 10); $('#rglist').innerHTML = rgList(); }
     else if (a === 'rgimport') { importPrices(); }
-    else if (a === 'rgreset') { delete state.ovr[state.region]; delete state.idxOvr[state.region]; applyRegion(); ui.regionOpen = true; save(); render(); toast('Цены города сброшены'); }
+    else if (a === 'rgreset') { delete state.ovr[state.region]; delete state.idxOvr[state.region]; delete state.priceMeta[state.region]; applyRegion(); ui.regionOpen = true; save(); render(); toast('Цены города сброшены'); }
     else if (a === 'rgexport') {
       var lines = ['Продукт; Сеть; Цена за кг'];
       state.products.forEach(function (p) { lines.push(p.name + '; ' + p.chain + '; ' + p.price); });
@@ -3316,11 +3563,24 @@ details.card > summary span { margin-left: auto; }
       if (usedInHistory) toast('Продукт скрыт из каталога, история питания сохранена');
     }
     else if (a === 'saveprod') {
-      var name = $('#np-name').value.trim(), chain = $('#np-chain').value;
-      var kcal = num($('#np-kcal').value), price = num($('#np-price').value);
-      if (!name || kcal <= 0 || price <= 0) { toast('Заполните название, ккал и цену'); return; }
-      state.products.push({ id: uid(), name: name, chain: chain, kcal: kcal, p: num($('#np-p').value), f: num($('#np-f').value), c: num($('#np-c').value), price: price, packSize: Math.max(0, num($('#np-pack').value)), base: price / rgIdx(state.region), custom: true });
-      save(); ui.formOpen = false; ui.q = name; ui.chain = 'all'; render();
+      var npName = $('#np-name').value.trim(), npChain = $('#np-chain').value;
+      var npKcal = num($('#np-kcal').value), npPrice = num($('#np-price').value);
+      var rawBarcode = $('#np-barcode').value.trim(), npBarcode = rawBarcode.replace(/\D/g, '');
+      if (!npName || npKcal <= 0 || npPrice <= 0) { toast('Заполните название, ккал и цену'); return; }
+      if (rawBarcode && (npBarcode.length < 8 || npBarcode.length > 14)) { toast('Штрихкод должен содержать от 8 до 14 цифр'); return; }
+      var existingBarcode = npBarcode ? state.products.filter(function (x) { return !x.archived && x.chain === npChain && String(x.barcode || '').replace(/\D/g, '') === npBarcode; })[0] : null;
+      if (existingBarcode) {
+        if (existingBarcode.name.toLowerCase() !== npName.toLowerCase()) { toast('Этот штрихкод уже сохранён как «' + existingBarcode.name + '» в этой сети'); return; }
+        existingBarcode.kcal = npKcal; existingBarcode.p = num($('#np-p').value); existingBarcode.f = num($('#np-f').value); existingBarcode.c = num($('#np-c').value);
+        existingBarcode.base = npPrice / rgIdx(state.region); existingBarcode.packSize = Math.max(0, num($('#np-pack').value));
+        savePriceObservation(existingBarcode, npPrice, 'manual', isoDay(new Date()), npChain);
+        save(); ui.formOpen = false; ui.q = npName; ui.chain = 'all'; render(); toast('Данные продукта обновлены'); return;
+      }
+      var newProduct = { id: uid(), name: npName, chain: npChain, kcal: npKcal, p: num($('#np-p').value), f: num($('#np-f').value), c: num($('#np-c').value), price: npPrice, packSize: Math.max(0, num($('#np-pack').value)), base: npPrice / rgIdx(state.region), custom: true };
+      if (npBarcode) newProduct.barcode = npBarcode;
+      state.products.push(newProduct);
+      state.priceMeta[state.region] = state.priceMeta[state.region] || {}; state.priceMeta[state.region][newProduct.id] = { source: 'manual', date: isoDay(new Date()), location: npChain };
+      save(); ui.formOpen = false; ui.q = npName; ui.chain = 'all'; render();
       toast('Продукт сохранён');
     }
   });
@@ -3387,8 +3647,12 @@ details.card > summary span { margin-left: auto; }
     } else if (t.dataset && t.dataset.price) {
       var p = state.products.filter(function (x) { return x.id === t.dataset.price; })[0];
       if (p) {
-        p.price = Math.max(0, num(t.value));
-        state.ovr[state.region] = state.ovr[state.region] || {}; state.ovr[state.region][p.id] = p.price;
+        var editedPrice = Math.max(0, num(t.value));
+        state.ovr[state.region] = state.ovr[state.region] || {}; state.ovr[state.region][p.id] = editedPrice;
+        p.price = editedPrice;
+        state.priceMeta[state.region] = state.priceMeta[state.region] || {};
+        if (editedPrice > 0) state.priceMeta[state.region][p.id] = { source: 'manual', date: isoDay(new Date()), location: p.chain };
+        else delete state.priceMeta[state.region][p.id];
         save(); $('#catList').innerHTML = catList(); $('#regionbar').innerHTML = regionBar();
       }
     } else if (t.dataset && t.dataset.prof) {
