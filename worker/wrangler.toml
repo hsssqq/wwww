@@ -7,3 +7,7 @@ binding = "AI"
 
 # [vars]
 # SECRET = "длинная-случайная-строка"   # то же значение вписать в приложении как «Ключ доступа»
+# MAGNIT_SEARCH_URL = "https://magnit.ru/api/catalog/search?query={q}&limit={limit}"
+# MAGNIT_PRICE_UNIT = "auto"   # auto | rub | kop: единицы цен в ответе (auto: все цены > 500 считаются копейками)
+# FIVEKA_BASE_URL = "https://api.5ka.ru"   # нужен только для партнёрского API X5
+# FIVEKA_TOKEN = "ваш-bearer-токен"        # выдаёт X5 по договору, без него Пятёрочка вернёт 501

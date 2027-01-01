@@ -98,6 +98,13 @@ input[type="number"] { font-variant-numeric: tabular-nums; }
 .bar.over i { background: var(--warn); }
 .left { font-size: 13px; color: var(--muted); }
 .left.over { color: var(--warn); font-weight: 600; }
+.psbox { display:flex; flex-direction:column; gap:8px; border:1px dashed var(--line); border-radius:14px; padding:12px; }
+.psreview { display:flex; flex-direction:column; gap:6px; max-height:340px; overflow:auto; }
+.psrow { display:flex; align-items:center; gap:8px; padding:6px 8px; border-radius:12px; background:var(--bg); }
+.psname { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.25; }
+.psname small { color:var(--muted); font-size:11.5px; }
+.pprice { display:flex; align-items:center; gap:4px; }
+.pprice input { width:76px; }
 .macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .macro { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .mh { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; flex-wrap: wrap; }
@@ -410,39 +417,45 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
   var seq = 0;
   var uid = function () { return 'u' + Date.now().toString(36) + (seq++); };
 
-  /* Значения на 100 г и цены ₽/кг в Пятёрочке и Магните. Ориентир по Кировской области, осень 2026.
-     Опорные данные Кировстата: картофель около 45,5 ₽/кг, яйца около 82 ₽ за десяток. Остальное оценка, правится вручную. */
+  /* Значения на 100 г. Цены ₽/кг: где можно, опираются на средние потребительские цены России
+     за неделю по 7.12.2026 (сводка по недельным данным Росстата, nedel_sred_cen.xlsx):
+     свинина 416, говядина (кроме бескостной) 766, молоко пастеризованное 100,8 ₽/л, яйца 115,8 ₽/десяток
+     (~193 ₽/кг при 600 г), сахар 77,9, картофель 51,1, гречка 96,0, хлеб пшеничный 128,7, варёная колбаса 586.
+     Строк без прямой сопоставимой позиции в Росстате (фарш, куриная грудка, рыба, молочка кроме молока и т.д.)
+     цены — прежние оценки автора (ориентир: Кировская область, 2026). Это НЕ полочная цена ни одного магазина:
+     «Пятёрочка» поставлена дешевле «Магнита» на ~2–4% по историческому наблюдению тех же позиций.
+     Все цены правятся вручную или подтягиваются через «Город и цены». */
   var BASE = [
     ['Куриная грудка охл.', 113, 23.6, 1.9, 0.4, 469, 489],
-    ['Свинина лопатка', 259, 16, 21.6, 0, 429, 449],
+    ['Свинина лопатка', 259, 16, 21.6, 0, 405, 425],
     ['Говяжий фарш', 254, 17.2, 20, 0, 559, 579],
     ['Лосось филе', 208, 20, 13.6, 0, 1590, 1650],
-    ['Яйцо куриное С1', 157, 12.7, 11.5, 0.7, 130, 135],
-    ['Молоко 2,5%', 52, 2.8, 2.5, 4.7, 88, 92],
+    ['Яйцо куриное С1', 157, 12.7, 11.5, 0.7, 187, 199],
+    ['Молоко 2,5%', 52, 2.8, 2.5, 4.7, 97, 105],
     ['Творог 5%', 121, 17, 5, 1.8, 399, 419],
     ['Йогурт натуральный', 66, 5, 2.5, 3.5, 160, 175],
     ['Сыр Российский', 364, 23, 30, 0, 699, 729],
     ['Масло сливочное 82,5%', 748, 0.5, 82.5, 0.8, 1050, 1090],
-    ['Гречка', 313, 12.6, 3.3, 62.1, 119, 125],
+    ['Гречка', 313, 12.6, 3.3, 62.1, 93, 99],
     ['Рис круглозёрный', 333, 7, 1, 74, 125, 129],
     ['Овсяные хлопья', 366, 11.9, 7.2, 69.3, 95, 99],
     ['Макароны', 344, 11, 1.3, 70, 95, 99],
     ['Хлеб ржаной', 214, 6.6, 1.2, 40.9, 105, 110],
-    ['Картофель', 77, 2, 0.4, 16.3, 46, 49],
+    ['Картофель', 77, 2, 0.4, 16.3, 49, 53],
     ['Морковь', 32, 1.3, 0.1, 6.9, 49, 52],
     ['Капуста белокочанная', 27, 1.8, 0.1, 4.7, 39, 42],
     ['Помидоры', 20, 1.1, 0.2, 3.7, 219, 239],
     ['Огурцы', 15, 0.8, 0.1, 2.8, 199, 209],
     ['Банан', 96, 1.5, 0.2, 21, 105, 109],
     ['Яблоки', 52, 0.4, 0.4, 9.8, 119, 125],
-    ['Сахар', 398, 0, 0, 99.8, 70, 74],
+    ['Сахар', 398, 0, 0, 99.8, 75, 81],
     ['Подсолнечное масло', 899, 0, 99.9, 0, 145, 149],
     ['Куриные бёдра', 185, 16.8, 12.4, 0.1, 289, 299],
     ['Индейка филе', 114, 23.7, 1.5, 0, 649, 679],
-    ['Говядина лопатка', 187, 18.9, 12.4, 0, 649, 679],
+    ['Говядина лопатка', 187, 18.9, 12.4, 0, 745, 785],
     ['Печень куриная', 137, 19.1, 5.9, 0.7, 279, 289],
     ['Сосиски молочные', 266, 11, 24, 1.6, 349, 369],
-    ['Колбаса докторская', 257, 12.8, 22.2, 1.5, 499, 519],
+    ['Колбаса докторская', 257, 12.8, 22.2, 1.5, 571, 601],
     ['Пельмени', 275, 11.9, 12.4, 29, 349, 369],
     ['Минтай филе', 72, 15.9, 0.9, 0, 369, 389],
     ['Хек филе', 86, 16.6, 2.2, 0, 359, 379],
@@ -461,7 +474,7 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     ['Горох колотый', 298, 23, 1.2, 48, 89, 95],
     ['Фасоль белая', 298, 21, 2, 47, 169, 179],
     ['Мука пшеничная', 334, 10.3, 1.1, 68.9, 65, 69],
-    ['Хлеб пшеничный', 242, 8.1, 1, 48.8, 105, 110],
+    ['Хлеб пшеничный', 242, 8.1, 1, 48.8, 124, 133],
     ['Батон нарезной', 264, 7.5, 2.9, 51.4, 115, 120],
     ['Лаваш', 236, 7.9, 1, 47.6, 155, 160],
     ['Лук репчатый', 41, 1.4, 0, 8.2, 39, 42],
@@ -573,7 +586,7 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     state = { products: prods, people: [first], active: first.id, period: 'week', budget: { week: 5000, month: 20000 }, demo: true };
   }
   var ui = { tab: 'plan', q: '', chain: 'all', cat: 'all', meal: 'Обед', pick: null, formOpen: false, profOpen: false,
-    rq: '', rkcal: -1, rtag: '', rmeal: 'all', ropen: {}, rserv: {}, bsub: 'calc', pantryOpen: false, buyOpen: false, copy: '' };
+    rq: '', rkcal: -1, rtag: '', rmeal: 'all', ropen: {}, rserv: {}, bsub: 'calc', pantryOpen: false, buyOpen: false, copy: '', ps: null, psRun: false };
 
   function person() {
     var p = state.people.filter(function (x) { return x.id === state.active; })[0];
@@ -1267,6 +1280,9 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     state.theme = state.theme || { mode: 'auto', a: '#35703A', h: '#F0B23E', anim: true };
     state.theme.light = state.theme.light || {}; state.theme.dark = state.theme.dark || {};
     state.ai = state.ai || {};
+    state.ps = state.ps || {};
+    if (typeof state.ps.url !== 'string') state.ps.url = '';
+    if (typeof state.ps.secret !== 'string') state.ps.secret = '';
     if (typeof state.ai.key !== 'string') state.ai.key = '';
     if (['claude', 'openai', 'custom'].indexOf(state.ai.kind) < 0) state.ai.kind = (!state.ai.key && DEFAULT_AI_URL) ? 'custom' : 'claude';
     if (typeof state.ai.url !== 'string') state.ai.url = '';
@@ -1372,6 +1388,13 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
       '<p class="normline">Список содержит все города России. Списка магазинов по посёлкам сети не публикуют, поэтому для посёлка выберите ближайший город: цены считаются по нему.</p>' +
       '<label>Коэффициент цен<input type="number" inputmode="decimal" step="0.01" min="0.5" max="3" id="rg-idx" data-rg="idx" value="' + rgIdx(key) + '"></label>' +
       '<div style="display:flex;align-items:end"><button class="btn" data-act="geo">Определить по геолокации</button></div>' +
+      '<div class="psbox"><p class="normline"><b>Актуальные цены из магазинов (бета)</b><br>Кнопка подберёт текущие цены для каталога через ваш сервер (папка worker/ на GitHub). Для Магнита используется открытый каталог сайта, для Пятёрочки нужен партнёрский ключ X5 на сервере. Список появится ниже с галочками: проверьте и нажмите «Применить отмеченные».</p>' +
+      '<label class="wide">Сервер цен (адрес Worker, https://…)<input type="url" id="ps-url" autocomplete="off" spellcheck="false" placeholder="https://ration-vision.ИМЯ.workers.dev" value="' + esc(state.ps.url) + '"></label>' +
+      '<label class="wide">Ключ доступа к серверу (если задан SECRET)<input type="password" id="ps-key" autocomplete="off" placeholder="ключ" value="' + esc(state.ps.secret) + '"></label>' +
+      '<div class="wide" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="ps-chain" style="width:auto"><option' + (ui.ps && ui.ps.chain === 'Пятёрочка' ? ' selected' : '') + '>Пятёрочка</option><option' + (!ui.ps || ui.ps.chain !== 'Пятёрочка' ? ' selected' : '') + '>Магнит</option></select><button class="btn primary" data-act="psfetch"' + (ui.psRun ? ' disabled' : '') + '>' + (ui.psRun ? 'Идёт опрос…' : 'Подобрать цены') + '</button>' +
+      '<span class="meta" id="ps-status">' + (ui.psRun ? ('Опрошено ' + (ui.ps.done || 0) + ' из ' + (ui.ps.total || '?')) : '') + '</span></div>' +
+      psReviewHtml() +
+      '</div>' +
       '<p class="normline">Цены каталога заданы для Кировской области (коэффициент 1,00). В другом городе цена равна цене Кирова, умноженной на коэффициент. Коэффициенты это оценка, а не данные магазинов. Точные цены вашего города внесите в каталоге или загрузите списком ниже. По открытым данным, Магнит работает в 67 регионах (на середину 2024), X5 с Пятёрочкой в 75 регионах (конец 2025).</p>' +
       '<label class="wide">Цены вашего города списком: «Продукт; Сеть; Цена за кг»<textarea class="ta" id="rg-csv" placeholder="Гречка; Магнит; 129&#10;Молоко 2,5%; Пятёрочка; 95"></textarea></label>' +
       '<label class="wide">Или файл .csv / .txt<input type="file" id="rg-file" accept=".csv,.txt,text/plain,text/csv"></label>' +
@@ -1391,6 +1414,83 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     });
     applyRegion(); ui.regionOpen = true; save(); render();
     toast('Обновлено цен: ' + ok + (miss ? ', не найдено продуктов: ' + miss : ''));
+  }
+
+  /* ---------- Актуальные цены из магазинов (бета) ---------- */
+  function psChainKey(chain) { return chain === 'Пятёрочка' ? 'pyaterochka' : 'magnit'; }
+  function psReviewHtml() {
+    var rows = ui.ps && ui.ps.rows; if (!rows || !rows.length) return '';
+    var found = rows.filter(function (r) { return r.found; }).length;
+    var h = '<div class="psreview"><p class="normline">Нашлось ' + found + ' из ' + rows.length + '. Цены ₽/кг можно поправить, лишние галочки снять. Ничего не применится, пока не нажмёте «Применить отмеченные».</p>';
+    rows.forEach(function (r) {
+      h += '<label class="psrow"><input type="checkbox" data-psrow="' + esc(r.pid) + '"' + (r.found ? ' checked' : ' disabled') + '>' +
+        '<span class="psname"><b>' + esc(r.name) + '</b><small>' + (r.found ? esc(r.foundName) : 'не найдено') + '</small></span>' +
+        '<span class="pprice"><input type="number" inputmode="decimal" min="0" step="1" data-psrpice="' + esc(r.pid) + '" value="' + (r.found ? Math.round(r.price) : '') + '"' + (r.found ? '' : ' disabled') + ' aria-label="Цена за кг, ' + esc(r.name) + '"><span>₽/кг</span></span></label>';
+    });
+    h += '<div class="wide stick"><button class="btn small primary" data-act="psapply">Применить отмеченные</button> <button class="btn small" data-act="psclear">Скрыть список</button></div></div>';
+    return h;
+  }
+  function psStatus(t) { var el = $('#ps-status'); if (el) el.textContent = t; }
+  function psFetchAll() {
+    if (ui.psRun) return;
+    var urlIn = $('#ps-url'), secIn = $('#ps-key'), chainIn = $('#ps-chain');
+    var rawUrl = urlIn ? urlIn.value.trim() : '', secret = secIn ? secIn.value.trim() : '';
+    var chain = chainIn ? chainIn.value : 'Магнит';
+    state.ps.url = rawUrl; state.ps.secret = secret; save();
+    var url = aiHttps(rawUrl);
+    if (!url) { toast('Укажите адрес сервера цен (https://…)'); return; }
+    var targets = state.products.filter(function (p) { return p.chain === chain; });
+    var names = [];
+    targets.forEach(function (p) { if (names.indexOf(p.name) < 0) names.push(p.name); });
+    if (!names.length) { toast('В каталоге нет продуктов этой сети'); return; }
+    ui.psRun = true; ui.ps = { chain: chain, rows: [], done: 0, total: names.length };
+    var btn = document.querySelector('[data-act="psfetch"]'); if (btn) { btn.disabled = true; btn.textContent = 'Идёт опрос…'; }
+    psStatus('Опрошено 0 из ' + names.length);
+    var results = {}, i = 0, aborted = null;
+    var finish = function () {
+      ui.psRun = false;
+      ui.ps = { chain: chain, rows: targets.map(function (p) {
+        var m = results[p.name];
+        return { pid: p.id, name: p.name, old: p.price, found: !!m, foundName: m ? m.name : '', price: m ? (m.per_kg || m.price) : 0 };
+      }) };
+      save(); render();
+      var ok = ui.ps.rows.filter(function (r) { return r.found; }).length;
+      toast(aborted ? aborted : ('Готово: найдено ' + ok + ' из ' + names.length + '. Просмотрите список и примените.'));
+    };
+    var step = function () {
+      if (i >= names.length) { finish(); return; }
+      var name = names[i++];
+      var hd = secret ? { authorization: 'Bearer ' + secret } : {};
+      fetch(url + '/prices?chain=' + psChainKey(chain) + '&q=' + encodeURIComponent(name) + '&limit=3', { headers: hd }).then(function (r) {
+        return r.json().catch(function () { return { error: 'parse' }; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
+      }).then(function (res) {
+        if (!res.ok && res.j && (res.j.error === 'no_access' || res.j.error === 'auth')) {
+          aborted = res.j.message || (res.status === 401 ? 'Сервер отклонил ключ доступа (SECRET).' : 'Нет доступа.');
+          results[name] = null; i = names.length; step(); return;
+        }
+        var m = res.j && Array.isArray(res.j.items) && res.j.items[0];
+        results[name] = m || null;
+        ui.ps.done = i; psStatus('Опрошено ' + i + ' из ' + names.length);
+        setTimeout(step, 300); // не быстрее ~3 запросов в секунду с учётом сети
+      }, function () {
+        results[name] = null;
+        ui.ps.done = i; psStatus('Опрошено ' + i + ' из ' + names.length);
+        setTimeout(step, 300);
+      });
+    };
+    step();
+  }
+  function psApply() {
+    if (!ui.ps || !ui.ps.rows) return;
+    var id = state.region, ov = (state.ovr[id] = state.ovr[id] || {}), n = 0;
+    document.querySelectorAll('input[data-psrow]').forEach(function (cb) {
+      if (!cb.checked) return;
+      var inp = document.querySelector('input[data-psrpice="' + cb.getAttribute('data-psrow') + '"]');
+      var v = inp ? num(inp.value) : 0;
+      if (v > 0) { ov[cb.getAttribute('data-psrow')] = Math.round(v); n++; }
+    });
+    applyRegion(); ui.ps = null; save(); render();
+    toast('Применено своих цен: ' + n);
   }
 
   function recordChecked() {
@@ -1885,7 +1985,7 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
       '<div class="wide stick"><button class="btn small primary" data-act="bkcopy">Скопировать данные</button></div>' +
       '<label class="wide">Восстановить из копии<textarea class="ta" id="bk-in" spellcheck="false" placeholder="Вставьте скопированные данные сюда"></textarea></label>' +
       '<div class="wide stick"><button class="btn small danger" data-act="bkrestore">' + (ui.bkConfirm ? 'Точно заменить мои данные?' : 'Восстановить') + '</button></div></div></details>';
-    h += '<details class="card" data-more="about"' + op('about') + '><summary>О приложении<span>источники и ограничения</span></summary><div class="form"><p class="sub wide">Нормы калорий: формула Миффлина-Сан Жеора для взрослых, формулы Института медицины США для детей. Цены примерные, коэффициенты регионов оценочные, приложение не связано с Пятёрочкой и Магнитом. Список городов: hflabs/city (CC BY-SA 4.0). КБЖУ по фото приблизительные: порции и состав модель оценивает на глаз, проверяйте и поправляйте граммы. Расчёты не заменяют консультацию врача или диетолога.</p></div></details>';
+    h += '<details class="card" data-more="about"' + op('about') + '><summary>О приложении<span>источники и ограничения</span></summary><div class="form"><p class="sub wide">Нормы калорий: формула Миффлина-Сан Жеора для взрослых, формулы Института медицины США для детей. Цены: часть (свинина, говядина, молоко, яйца, гречка, сахар, картофель, пшеничный хлеб, варёная колбаса) — средние потребительские цены России, неделя по 7.12.2026 (Росстат); остальное — оценка. Коэффициенты регионов оценочные, приложение не связано с Пятёрочкой и Магнитом. Список городов: hflabs/city (CC BY-SA 4.0). КБЖУ по фото приблизительные: порции и состав модель оценивает на глаз, проверяйте и поправляйте граммы. Расчёты не заменяют консультацию врача или диетолога.</p></div></details>';
     return h;
   }
 
@@ -2320,6 +2420,9 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
     }
     else if (a === 'rgpage') { ui.rgpage = (ui.rgpage || 0) + parseInt(b.dataset.d, 10); $('#rglist').innerHTML = rgList(); }
     else if (a === 'rgimport') { importPrices(); }
+    else if (a === 'psfetch') { psFetchAll(); }
+    else if (a === 'psapply') { psApply(); }
+    else if (a === 'psclear') { ui.ps = null; render(); }
     else if (a === 'rgreset') { delete state.ovr[state.region]; delete state.idxOvr[state.region]; applyRegion(); ui.regionOpen = true; save(); render(); toast('Цены города сброшены'); }
     else if (a === 'rgexport') {
       var lines = ['Продукт; Сеть; Цена за кг'];
