@@ -12,9 +12,13 @@ const PROMPT = `Ты диетолог. Посмотри на фото еды и 
 
 /* ---------- Поиск цен (бета) ----------
  * Магнит: публичный JSON-эндпоинт сайта magnit.ru (неофициальный, без логина).
- *   Может измениться или начать отвечать 403/429 — тогда endpoint задайте через
- *   переменную MAGNIT_SEARCH_URL в формате строки с {q} и {limit}, например:
- *   https://magnit.ru/api/catalog/search?query={q}&limit={limit}
+ *   По умолчанию пробуется GET https://magnit.ru/api/catalog/search?query={q}&limit={limit}
+ *   (описан в открытых источниках, НЕ ПРОВЕРЕН — см. README, раздел «Проверка запроса»).
+ *   Если эндпоинт изменился или отвечает 403/429: откройте поиск на magnit.ru, найдите запрос
+ *   в DevTools → Network, скопируйте его «Copy as cURL» и перенесите в переменные:
+ *   MAGNIT_SEARCH_URL (строка с плейсхолдерами {q} и {limit}),
+ *   MAGNIT_SEARCH_METHOD (GET|POST), MAGNIT_SEARCH_BODY (JSON с {q} и {limit}, для POST).
+ *   Ничего не обходится: при капче/блокировке Worker честно вернёт ошибку.
  * Пятёрочка: открытого API нет — сайт за антиботом ServicePipe. Поддерживается только
  *   партнёрский API X5 (api.5ka.ru): задайте FIVEKA_BASE_URL (по умолчанию https://api.5ka.ru)
  *   и FIVEKA_TOKEN (Bearer, выдаёт X5 партнёрам по договору). Без токена вернётся 501.
@@ -121,9 +125,21 @@ export default {
       if (!q) return reply({ error: 'q' }, 400);
       try {
         if (chain === 'magnit') {
+          const method = (env.MAGNIT_SEARCH_METHOD || 'GET').toUpperCase();
           const tpl = env.MAGNIT_SEARCH_URL || 'https://magnit.ru/api/catalog/search?query={q}&limit={limit}';
-          const url = tpl.replace('{q}', encodeURIComponent(q)).replace('{limit}', String(limit));
-          const j = await fetchJson(url, { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (Linux; Android 14) ration-price-check/1.0' } });
+          const qEnc = encodeURIComponent(q);
+          const url = tpl.split('{q}').join(qEnc).split('{limit}').join(String(limit));
+          const init = { headers: { accept: 'application/json', 'user-agent': env.MAGNIT_UA || 'Mozilla/5.0 (Linux; Android 14) ration-price-check/1.0' } };
+          if (method === 'POST') {
+            init.method = 'POST';
+            init.headers['content-type'] = 'application/json';
+            // Тело-шаблон из DevTools: всё, что в {q}/{limit}, подставится как сырое значение
+            const bodyTpl = env.MAGNIT_SEARCH_BODY || '{"query":"{q}","limit":{limit}}';
+            init.body = bodyTpl.split('{q}').join(q.replace(/["\\]/g, '')).split('{limit}').join(String(limit));
+          } else if (method !== 'GET') {
+            return reply({ error: 'method', message: 'MAGNIT_SEARCH_METHOD должен быть GET или POST' }, 400);
+          }
+          const j = await fetchJson(url, init);
           return reply({ chain, q, items: normItems(pickArray(j), limit, (env.MAGNIT_PRICE_UNIT || 'auto').toLowerCase()) });
         }
         if (chain === 'pyaterochka') {

@@ -1461,7 +1461,8 @@ details[open] > :not(summary) { animation: fade .3s ease both; }
       if (i >= names.length) { finish(); return; }
       var name = names[i++];
       var hd = secret ? { authorization: 'Bearer ' + secret } : {};
-      fetch(url + '/prices?chain=' + psChainKey(chain) + '&q=' + encodeURIComponent(name) + '&limit=3', { headers: hd }).then(function (r) {
+      var c = CK[state.region], geo = (c && c.length > 3) ? '&lat=' + c[2] + '&lng=' + c[3] : '';
+      fetch(url + '/prices?chain=' + psChainKey(chain) + '&q=' + encodeURIComponent(name) + '&limit=3' + geo, { headers: hd }).then(function (r) {
         return r.json().catch(function () { return { error: 'parse' }; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; });
       }).then(function (res) {
         if (!res.ok && res.j && (res.j.error === 'no_access' || res.j.error === 'auth')) {
